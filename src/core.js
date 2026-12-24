@@ -1,9 +1,27 @@
 import {
-  ScanGate,
+  ScanGate as BaseGate,
   LINE_FORMATS,
   readScan,
 } from "../.reference/shared/core/shop/scan-read.ts";
-export { ScanGate, readScan };
+export { readScan };
+/** After two codes shared a frame, how long none may be selected. */
+export const SEVERAL_HOLD_MS = 1000;
+/**
+ * The pinned gate forgets a second packet as soon as one frame misses it, so
+ * two blurred frames were enough to select the other one. Remember it instead.
+ */
+export class ScanGate extends BaseGate {
+  #severalAt = -Infinity;
+  push(raw, now) {
+    // A throwaway gate classifies this frame alone, without casting a vote.
+    const { seen } = new BaseGate().push(raw, now);
+    if (seen === "several") this.#severalAt = now;
+    if (now - this.#severalAt >= SEVERAL_HOLD_MS) return super.push(raw, now);
+    if (seen === "nothing") return { read: null, seen };
+    this.hold(now); // drop votes; an already accepted packet is still in view
+    return { read: null, seen: "several" };
+  }
+}
 export const options = {
   formats: [...LINE_FORMATS],
   tryHarder: true,

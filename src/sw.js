@@ -1,4 +1,4 @@
-const NAME = "tarazu-local-baseline-v1-training1";
+const NAME = "tarazu-local-baseline-v1-training1-gate2";
 const urls = ["/", "/lab.js", "/reader.wasm", "/sample.png"];
 self.addEventListener("install", (e) =>
   e.waitUntil(caches.open(NAME).then((c) => c.addAll(urls))),

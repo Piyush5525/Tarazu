@@ -37,6 +37,6 @@ If raw GitHub is unavailable and you have a separate, authorized Git clone of th
 3. **Download results before refreshing**. Results live only in that tab. Ordinary scans save no photos. [Training photos](docs/TRAINING.md) are opt-in, reviewed locally and never uploaded by the lab. Treat exported identifiers as private. Keep exports outside Git.
 4. Turn off internet, reload the same URL, open the camera and repeat. Review [the phone checklist](docs/PHONE.md) before moving on.
 
-The lab uses full camera frames, the linear formats of the old reader and the old acceptance logic. It is a controlled baseline, not the complete old camera, shop catalogue or checkout. It cannot test cart duplication, product mapping or MRP. The frame agreement test is separate from native camera performance.
+The lab uses full camera frames, the linear formats of the old reader and the old acceptance logic, plus one rule: after two different codes share a frame, nothing is selected for one second. It is a controlled baseline, not the complete old camera, shop catalogue or checkout. It cannot test cart duplication, product mapping or MRP. The frame agreement test is separate from native camera performance.
 
 [System order and test gates](docs/SYSTEMS.md) · [Agent instructions](CLAUDE.md)
