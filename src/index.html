@@ -99,6 +99,32 @@
       background: #e1ede9;
       color: #12493c;
     }
+    #training {
+      width: 23px;
+      min-height: 23px;
+      margin: 0 8px 0 0;
+      vertical-align: middle;
+      accent-color: #026855;
+    }
+    #batch,
+    #photoLabel {
+      margin: 10px 0 0;
+      overflow-wrap: anywhere;
+    }
+    #photoPreview {
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      background: #122f35;
+      border-radius: 8px;
+    }
+    #exportPhotos {
+      margin: 12px 0 8px;
+    }
+    #photos {
+      display: block;
+      margin-top: 12px;
+    }
     #status {
       font-weight: 650;
       margin: 10px 0;
@@ -156,7 +182,33 @@
         <option>Two packets</option>
         <option>No barcode</option>
       </select>
+      <label
+        ><input id="training" type="checkbox" autocomplete="off" /> Training
+        photos only</label
+      >
+      <p>
+        Optional. Review one full frame per attempt, including misses. No
+        uploads. Keep only product photos you have permission to use.
+      </p>
       <button id="go" disabled>Start 2-second attempt</button>
+    </section>
+    <section id="batch" hidden>
+      <strong>Training photos · this tab only</strong>
+      <p id="photoNote" role="status"></p>
+      <div id="review" hidden>
+        <img id="photoPreview" alt="Full frame from this attempt" />
+        <p id="photoLabel"></p>
+        <div class="row">
+          <button id="discard" class="alt">Discard</button>
+          <button id="keep">Keep photo</button>
+        </div>
+      </div>
+      <small id="photos"></small>
+      <button id="exportPhotos" disabled>Download training ZIP</button>
+      <button id="clearPhotos" class="alt" disabled>Clear photos</button>
+      <p>
+        Download before leaving. Switching off removes the photos from this tab.
+      </p>
     </section>
     <section>
       <div class="row">

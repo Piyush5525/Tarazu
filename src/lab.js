@@ -1,5 +1,6 @@
 import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
 import { ScanGate, readScan, options, compare, assess } from "./core.js";
+import { trainingPanel } from "./training.js";
 const el = (id) => document.getElementById(id);
 const video = document.querySelector("video"),
   canvas = document.createElement("canvas");
@@ -13,8 +14,11 @@ let stream = null,
   active = false,
   ready = false;
 const trials = [];
+const training = trainingPanel(controls);
+training.init();
 function controls() {
-  el("go").disabled = !stream || active;
+  el("go").disabled = !stream || active || training.blocked();
+  training.controls(active);
   el("open").disabled = !!stream || opening || !ready;
   el("stop").disabled = !stream && !opening;
   for (const id of ["expected", "scene"]) el(id).disabled = active;
@@ -109,7 +113,7 @@ el("save").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 el("go").onclick = async () => {
-  if (active || !stream) return;
+  if (active || !stream || training.blocked()) return;
   const scene = el("scene").value;
   const expected = ["No barcode", "Two packets"].includes(scene)
     ? "NONE"
@@ -134,6 +138,7 @@ el("go").onclick = async () => {
     deadline = start + 2000;
   const stats = {};
   let frames = 0,
+    frameState = null,
     lastFrame = -1,
     candidate = null,
     ms = null;
@@ -159,6 +164,7 @@ el("go").onclick = async () => {
       if (id !== epoch) return;
       frames++;
       const state = assess(reads);
+      frameState = state;
       stats[state] = (stats[state] || 0) + 1;
       const now = performance.now();
       if (now > deadline) break;
@@ -210,6 +216,7 @@ el("go").onclick = async () => {
         .map(([k, v]) => k + ": " + v)
         .join(", ");
     el("save").disabled = false;
+    training.capture(canvas, trials.at(-1), frameState);
     active = false;
     controls();
   }

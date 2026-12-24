@@ -15,6 +15,8 @@ Open http://127.0.0.1:4173/ on the phone in Chrome. Wait for “Local cache read
 
 ## First 10 attempts
 
+Leave Training photos off for baseline timing. For the separate optional data collection pass see [Training photos](TRAINING.md).
+
 Read the printed digits independently. Use EAN-13, EAN-8, UPC-A or GTIN-14 without dropping zeros. For UPC-E or a custom shop code leave expected digits blank and review manually. A single attempt lasts up to two seconds after tapping Start, plus time for an in-progress decode to finish. The expected answer never drives acceptance.
 
 | Attempts | Scene | Expected |

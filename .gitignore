@@ -28,3 +28,6 @@ datasets/
 *.heic
 *.ipynb
 tarazu-attempts*.json
+tarazu-training*/
+**/frames/*.png
+**/frames/*.PNG

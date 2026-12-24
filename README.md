@@ -34,7 +34,7 @@ If raw GitHub is unavailable and you have a separate, authorized Git clone of th
 
 1. Wait for **Local cache ready**. Open the camera and allow access. Type the retail digits printed below the bars as the answer key. They are used only for checking the result, never sent to the reader.
 2. Place one packet fully in view. Select the condition and start a two-second attempt. Hold steady. Compare the displayed digits. Remove the packet fully before trying again.
-3. **Download results before refreshing**. Results live only in that tab. No frames are saved or sent. Treat exported identifiers as private. Keep exports outside Git.
+3. **Download results before refreshing**. Results live only in that tab. Ordinary scans save no photos. [Training photos](docs/TRAINING.md) are opt-in, reviewed locally and never uploaded by the lab. Treat exported identifiers as private. Keep exports outside Git.
 4. Turn off internet, reload the same URL, open the camera and repeat. Review [the phone checklist](docs/PHONE.md) before moving on.
 
 The lab uses full camera frames, the linear formats of the old reader and the old acceptance logic. It is a controlled baseline, not the complete old camera, shop catalogue or checkout. It cannot test cart duplication, product mapping or MRP. The frame agreement test is separate from native camera performance.
