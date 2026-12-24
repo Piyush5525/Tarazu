@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tarazu • Camera baseline</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eef4f1;
+      color: #123239;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+    }
+    main {
+      margin: auto;
+      max-width: 600px;
+      padding: 22px 16px;
+    }
+    header,
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header {
+      font-weight: 750;
+      letter-spacing: 2px;
+      color: #066c5a;
+      font-size: 14px;
+    }
+    small {
+      font-size: 13px;
+      letter-spacing: 0;
+      color: #45605a;
+      font-weight: 500;
+    }
+    h1 {
+      font-size: 25px;
+      margin: 18px 0 5px;
+    }
+    p {
+      margin: 3px 0 12px;
+      font-size: 14px;
+    }
+    video {
+      display: block;
+      background: #122f35;
+      border-radius: 14px;
+      width: 100%;
+      object-fit: contain;
+      height: clamp(154px, 29vh, 300px);
+    }
+    section {
+      padding: 15px;
+      background: white;
+      border-radius: 14px;
+      margin: 12px 0;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 620;
+    }
+    input,
+    button,
+    select {
+      min-height: 46px;
+      border-radius: 8px;
+      font: inherit;
+      padding: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+    input,
+    select {
+      background: white;
+      border: 1px solid #99b4ac;
+      color: inherit;
+      margin: 6px 0 10px;
+    }
+    button {
+      background: #026855;
+      color: white;
+      border: 0;
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 15px;
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+    button.alt {
+      background: #e1ede9;
+      color: #12493c;
+    }
+    #status {
+      font-weight: 650;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    #cache {
+      font-size: 13px;
+    }
+    #last {
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 14px;
+      padding: 6px 0;
+    }
+    img {
+      max-width: 100%;
+    }
+    #stop {
+      max-width: 36%;
+    }
+  </style>
+  <main>
+    <header>TARAZU <small id="cache">Checking local files…</small></header>
+    <h1>Barcode check</h1>
+    <p>
+      One packet per attempt. Only the digits are checked. No shop records are
+      changed.
+    </p>
+    <video autoplay muted playsinline></video>
+    <div id="status" role="status" aria-live="polite">
+      Loading the local reader…
+    </div>
+    <div class="row">
+      <button id="open" disabled>Open camera</button
+      ><button class="alt" id="stop" disabled>Stop</button>
+    </div>
+    <section>
+      <label for="expected">Printed digits, including the last digit</label>
+      <input
+        id="expected"
+        inputmode="numeric"
+        placeholder="Leave blank for an unscored trial"
+        autocomplete="off"
+      />
+      <label for="scene">Condition</label>
+      <select id="scene">
+        <option>Normal</option>
+        <option>Glare</option>
+        <option>Curved</option>
+        <option>Low light</option>
+        <option>Wrinkled</option>
+        <option>Two packets</option>
+        <option>No barcode</option>
+      </select>
+      <button id="go" disabled>Start 2-second attempt</button>
+    </section>
+    <section>
+      <div class="row">
+        <strong id="count">0 attempts</strong><small>Current tab only</small>
+      </div>
+      <p id="last">Results stay in memory. Export before reloading.</p>
+      <button class="alt" id="save" disabled>Download results</button>
+    </section>
+    <details>
+      <summary>Show a test barcode on another screen</summary>
+      <img src="sample.png" alt="Generated EAN-13 test code" />
+      <p>4006381333931 · Code fixture only</p>
+    </details>
+  </main>
+  <script type="module" src="lab.js"></script>
+</html>
