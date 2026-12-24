@@ -1,0 +1,30 @@
+# Pinned local references + generated lab
+.reference/
+.lab/
+node_modules/
+*.log
+.env*
+!.env.example
+.DS_Store
+Thumbs.db
+# Preserve research, field data and private assets outside Git
+private/
+data/
+datasets/
+*.zip
+*.onnx
+*.pt
+*.pth
+*.wav
+*.ogg
+*.db
+*.sqlite*
+*.pem
+*.key
+*.mp4
+*.webm
+*.jpg
+*.jpeg
+*.heic
+*.ipynb
+tarazu-attempts*.json
