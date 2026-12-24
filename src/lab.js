@@ -197,7 +197,7 @@ el("go").onclick = async () => {
       const reads = await read(ctx);
       if (id !== epoch) return;
       if (!reads.length) {
-        // Stay on the angle that works, otherwise try the other one next time.
+        // Stay on the angle that works, otherwise try the next one.
         const degrees = SEARCH_TILTS[turn % SEARCH_TILTS.length];
         reads.push(...(await readTilted(degrees, options)));
         if (id !== epoch) return;

@@ -59,7 +59,7 @@ test("second code found by the tilted reread blocks selection, then clears", () 
   assert.equal(g.push([a], 1040).read, null);
   assert.equal(g.push([a], 1080).read.code, a.text);
 });
-test("a selectable code needs three agreeing lines; the second-code search needs two", () => {
-  assert.equal(options.minLineCount, 3);
+test("a selectable code needs six agreeing lines; the second-code search needs two", () => {
+  assert.equal(options.minLineCount, 6);
   assert.equal(tiltOptions.minLineCount, 2);
 });

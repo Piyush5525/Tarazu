@@ -29,9 +29,10 @@ export class ScanGate extends BaseGate {
 }
 /**
  * The reader misses sharp barcodes that are slanted. When a frame gives nothing
- * it is read once more turned by one of these angles.
+ * it is read once more turned by one of these angles, a different one each time.
+ * The reader also tries quarter turns itself, so these cover the full circle.
  */
-export const SEARCH_TILTS = [-30, 30];
+export const SEARCH_TILTS = [-30, 30, -12, 45, 12];
 /** Before a code is accepted, the frame is reread to find a second one. */
 export const CHECK_TILTS = [-12, 12, -30, 30];
 export const options = {
@@ -39,9 +40,9 @@ export const options = {
   tryHarder: true,
   tryRotate: true,
   maxNumberOfSymbols: 4,
-  // With the default 2, a barcode cut off by the picture edge was read as an
-  // invented number with a valid check digit. Three agreeing lines stop that.
-  minLineCount: 3,
+  // Cut-off or crumpled barcodes can be read as invented numbers with a valid
+  // check digit. In tests on phone photos those had at most 4 agreeing lines.
+  minLineCount: 6,
 };
 /** A tilted reread only looks for a second code, so weaker evidence counts. */
 export const tiltOptions = { ...options, minLineCount: 2 };
