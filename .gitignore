@@ -31,3 +31,5 @@ tarazu-attempts*.json
 tarazu-training*/
 **/frames/*.png
 **/frames/*.PNG
+# Training manifest extracted loose into the root (it lists scanned digits)
+/manifest.json

@@ -12,6 +12,11 @@ export const SEVERAL_HOLD_MS = 1000;
  */
 export class ScanGate extends BaseGate {
   #severalAt = -Infinity;
+  /** Would push() accept a code from this frame? Changes nothing. */
+  willAccept(raw, now) {
+    if (now - this.#severalAt < SEVERAL_HOLD_MS) return false;
+    return !!Object.assign(new BaseGate(), this).push(raw, now).read;
+  }
   push(raw, now) {
     // A throwaway gate classifies this frame alone, without casting a vote.
     const { seen } = new BaseGate().push(raw, now);
@@ -22,12 +27,24 @@ export class ScanGate extends BaseGate {
     return { read: null, seen: "several" };
   }
 }
+/**
+ * The reader misses sharp barcodes that are slanted. When a frame gives nothing
+ * it is read once more turned by one of these angles.
+ */
+export const SEARCH_TILTS = [-30, 30];
+/** Before a code is accepted, the frame is reread to find a second one. */
+export const CHECK_TILTS = [-12, 12, -30, 30];
 export const options = {
   formats: [...LINE_FORMATS],
   tryHarder: true,
   tryRotate: true,
   maxNumberOfSymbols: 4,
+  // With the default 2, a barcode cut off by the picture edge was read as an
+  // invented number with a valid check digit. Three agreeing lines stop that.
+  minLineCount: 3,
 };
+/** A tilted reread only looks for a second code, so weaker evidence counts. */
+export const tiltOptions = { ...options, minLineCount: 2 };
 export function compare(expected, read) {
   if (!read) return "no-read";
   if (expected === "NONE") return "unexpected";

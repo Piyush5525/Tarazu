@@ -1,10 +1,45 @@
 import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
-import { ScanGate, readScan, options, compare, assess } from "./core.js";
+import {
+  ScanGate,
+  CHECK_TILTS,
+  SEARCH_TILTS,
+  readScan,
+  options,
+  tiltOptions,
+  compare,
+  assess,
+} from "./core.js";
 import { trainingPanel } from "./training.js";
 const el = (id) => document.getElementById(id);
 const video = document.querySelector("video"),
   canvas = document.createElement("canvas");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
+const tilted = document
+  .createElement("canvas")
+  .getContext("2d", { willReadFrequently: true });
+async function read(context, settings = options) {
+  const { width, height } = context.canvas;
+  const found = await readBarcodes(
+    context.getImageData(0, 0, width, height),
+    settings,
+  );
+  return found
+    .filter((r) => r.isValid)
+    .map((r) => ({ text: r.text, format: String(r.format) }));
+}
+/** Read the frame already in `canvas` again, turned by some degrees. */
+function readTilted(degrees, settings) {
+  const w = canvas.width,
+    h = canvas.height;
+  tilted.canvas.width = w; // also resets the transform
+  tilted.canvas.height = h;
+  tilted.fillStyle = "gray";
+  tilted.fillRect(0, 0, w, h);
+  tilted.translate(w / 2, h / 2);
+  tilted.rotate((degrees * Math.PI) / 180);
+  tilted.drawImage(canvas, -w / 2, -h / 2);
+  return read(tilted, settings);
+}
 const status = (msg) => {
   el("status").textContent = msg;
 };
@@ -140,6 +175,7 @@ el("go").onclick = async () => {
   let frames = 0,
     frameState = null,
     lastFrame = -1,
+    turn = 0,
     candidate = null,
     ms = null;
   active = true;
@@ -158,20 +194,30 @@ el("go").onclick = async () => {
         canvas.height = h;
       }
       ctx.drawImage(video, 0, 0, w, h);
-      const reads = (await readBarcodes(ctx.getImageData(0, 0, w, h), options))
-        .filter((r) => r.isValid)
-        .map((r) => ({ text: r.text, format: String(r.format) }));
+      const reads = await read(ctx);
       if (id !== epoch) return;
+      if (!reads.length) {
+        // Stay on the angle that works, otherwise try the other one next time.
+        const degrees = SEARCH_TILTS[turn % SEARCH_TILTS.length];
+        reads.push(...(await readTilted(degrees, options)));
+        if (id !== epoch) return;
+        if (!reads.length) turn++;
+      }
+      const now = performance.now();
+      if (now <= deadline && gate.willAccept(reads, now))
+        for (const degrees of CHECK_TILTS) {
+          reads.push(...(await readTilted(degrees, tiltOptions)));
+          if (id !== epoch) return;
+        }
       frames++;
       const state = assess(reads);
       frameState = state;
       stats[state] = (stats[state] || 0) + 1;
-      const now = performance.now();
       if (now > deadline) break;
       const result = gate.push(reads, now);
       if (result.read) {
         candidate = result.read;
-        ms = Math.round(now - start);
+        ms = Math.round(performance.now() - start);
         break;
       }
       if (result.seen === "several") status("Show one packet at a time.");
