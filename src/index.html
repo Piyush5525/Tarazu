@@ -99,6 +99,8 @@
       background: #e1ede9;
       color: #12493c;
     }
+    #lookup,
+    #product input[type="checkbox"],
     #training {
       width: 23px;
       min-height: 23px;
@@ -147,6 +149,44 @@
     }
     #stop {
       max-width: 36%;
+    }
+    #product button {
+      margin: 4px 0;
+    }
+    #product .card {
+      border: 2px solid #99b4ac;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    #product .LINKED {
+      border-color: #026855;
+    }
+    #product .CONFLICT,
+    #product .AMBIGUOUS,
+    #product .INVALID {
+      border-color: #b3261e;
+    }
+    #product .digits {
+      font: 700 22px/1.4 ui-monospace, monospace;
+    }
+    #product .name {
+      font-size: 21px;
+      font-weight: 700;
+    }
+    #product .warn {
+      background: #fff3d6;
+      border-radius: 8px;
+      padding: 8px;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+    #product button.danger {
+      background: #b3261e;
+    }
+    #product label {
+      margin: 6px 0;
     }
   </style>
   <main>
@@ -209,6 +249,17 @@
       <p>
         Download before leaving. Switching off removes the photos from this tab.
       </p>
+    </section>
+    <section>
+      <label
+        ><input id="lookup" type="checkbox" autocomplete="off" /> Product lookup
+        (V2 test)</label
+      >
+      <p>
+        Practice shops only. Off = the plain barcode check. Links stay on this
+        phone. No stock, sale or price is touched.
+      </p>
+      <div id="product" hidden></div>
     </section>
     <section>
       <div class="row">

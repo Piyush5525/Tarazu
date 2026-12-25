@@ -5,6 +5,9 @@ const types = new Map(
     "/": "text/html; charset=utf-8",
     "/lab.js": "text/javascript",
     "/sw.js": "text/javascript",
+    "/product.js": "text/javascript",
+    "/catalogue.json": "application/json",
+    "/catalogue-licence.txt": "text/plain; charset=utf-8",
     "/sample.png": "image/png",
     "/reader.wasm": "application/wasm",
   }),
@@ -29,5 +32,5 @@ const server = createServer(async (req, res) => {
   }
 });
 server.listen(4173, "127.0.0.1", () =>
-  console.log("Tarazu V1  http://127.0.0.1:4173"),
+  console.log("Tarazu lab  http://127.0.0.1:4173"),
 );

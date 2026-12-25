@@ -15,6 +15,13 @@ const sources = {
     "35af61596e13f5e5676c313026c0f89809fcb6ecf290a76d87a4bf3a4fd85db7",
   "shared/core/ledger/barcode.ts":
     "6fd61d461e999eea5fd021ca324a6d9bb442384233fdda9000ec424a028feeaa",
+  // V2: name comparison, and the public product list (ODbL) with its notice.
+  "shared/core/shop/name-check.ts":
+    "eca7c1c0e0129b67f8d760d23485665ed8b20e09b6fd326530d9d2fa87e082f5",
+  "Tarazu_ML/System_C/C3_Product_Catalogue/extracted/india_catalogue.json":
+    "6afa64a0710f6573465b6328f8e1f94d67ee8d299afb9d38a05348c14f6f8771",
+  "Tarazu_ML/System_C/C3_Product_Catalogue/extracted/LICENSE_AND_SOURCE.txt":
+    "eec353d6afc6d8bee4f940bb2609bb71189294a386ec1868466219e27a18490f",
 };
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 for (const [path, expected] of Object.entries(sources)) {

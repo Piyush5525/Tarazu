@@ -36,7 +36,28 @@ await build({
   platform: "browser",
   format: "esm",
   outfile: ".lab/lab.js",
+  external: ["./product.js"],
 });
+// The V2 lookup panel is its own file, loaded only when it is switched on.
+await build({
+  entryPoints: ["src/v2/panel.js"],
+  bundle: true,
+  plugins: [subset],
+  platform: "browser",
+  format: "esm",
+  outfile: ".lab/product.js",
+});
+await build({
+  entryPoints: ["src/v2/engine.js"],
+  bundle: true,
+  plugins: [subset],
+  platform: "node",
+  format: "esm",
+  outfile: ".lab/v2.mjs",
+});
+const c3 = ".reference/Tarazu_ML/System_C/C3_Product_Catalogue/extracted/";
+await copyFile(c3 + "india_catalogue.json", ".lab/catalogue.json");
+await copyFile(c3 + "LICENSE_AND_SOURCE.txt", ".lab/catalogue-licence.txt");
 await build({
   entryPoints: ["src/core.js"],
   bundle: true,

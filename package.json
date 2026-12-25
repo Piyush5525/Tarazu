@@ -9,6 +9,7 @@
   "scripts": {
     "baseline": "node tools/setup.mjs && node tools/build.mjs && node --test test/*.test.mjs",
     "test": "node tools/build.mjs && node --test test/*.test.mjs",
+    "check:browser": "node tools/check-v2-browser.mjs",
     "start": "node tools/serve.mjs"
   },
   "dependencies": {

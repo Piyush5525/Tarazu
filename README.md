@@ -1,6 +1,8 @@
 # Tarazu · Vision baseline
 
-**Current checkpoint: V1, waiting for a physical camera test.** This is a local experiment for Piyush’s side of the new project. No shop, billing, cloud, product catalogue, uploads, training or automatic inventory changes. A match here means the digits agree. It cannot tell you a product name yet.
+**Current checkpoint: V2 product lookup.** V2 ready for teammate integration review. Physical validation is incomplete. This is a local experiment for Piyush’s side of the new project. No billing, cloud, uploads, model training or inventory changes. The page opens in the plain V1 barcode check, where a match only means the digits agree. The separate **Product lookup (V2 test)** switch uses practice shops and a public product list that can suggest names. A person confirms every product.
+
+V2: [architecture](docs/V2_ARCHITECTURE.md) · [how a product is identified](docs/V2_PRODUCT_IDENTIFICATION.md) · [link safety](docs/V2_MAPPING_SAFETY.md) · [product list audit](docs/V2_CATALOGUE_AUDIT.md) · [test results](docs/V2_TEST_RESULTS.md) · [phone test](docs/V2_MANUAL_TESTING.md) · [hand-off for the app](docs/HANDOFF.md)
 
 ## Open in a fresh IDE
 
@@ -17,7 +19,7 @@ On macOS/Linux use npm instead of npm.cmd. Wait for the tests to pass before sta
 
 ## What gets reused
 
-The old project is read-only: [Piyush5525/Tarazu-Hackathon at 489cf0ac](https://github.com/Piyush5525/Tarazu-Hackathon/tree/489cf0ac469e857fe3bae6ebb7c185592659e861). We use the same ZXing-WASM reader version 3.1.9 and four source files from that revision.
+The old project is read-only: [Piyush5525/Tarazu-Hackathon at 489cf0ac](https://github.com/Piyush5525/Tarazu-Hackathon/tree/489cf0ac469e857fe3bae6ebb7c185592659e861). We use the same ZXing-WASM reader version 3.1.9 and seven files from that revision.
 
 | Reference path | Why it is needed |
 | --- | --- |
@@ -25,8 +27,11 @@ The old project is read-only: [Piyush5525/Tarazu-Hackathon at 489cf0ac](https://
 | shared/core/shop/scan-read.ts | Validate candidates, compare frames and block repeats |
 | shared/core/shop/gs1.ts | Parser required by the existing validator |
 | shared/core/ledger/barcode.ts | Only the label pattern and cleaner are included in the build |
+| shared/core/shop/name-check.ts | V2: compare a shop's item name with the public list |
+| …/C3_Product_Catalogue/extracted/india_catalogue.json | V2: public product list, ODbL, from Open Food Facts |
+| …/C3_Product_Catalogue/extracted/LICENSE_AND_SOURCE.txt | V2: its licence notice, shown in the lab |
 
-After installing packages, `npm run baseline` fetches exactly these four files into .reference, checks SHA-256, builds a local lab under .lab and runs the tests. Both folders are ignored. Do not publish generated bundles or the previous sources without checking reuse rights. The reference repo grants no general licence. No deploy is configured.
+After installing packages, `npm run baseline` fetches exactly these seven files into .reference, checks SHA-256, builds a local lab under .lab and runs the tests. Both folders are ignored. Do not publish generated bundles or the previous sources without checking reuse rights. The reference repo grants no general licence. No deploy is configured.
 
 If raw GitHub is unavailable and you have a separate, authorized Git clone of the old project with this commit, set `$env:TARAZU_SOURCE = 'D:\\path\\to\\Tarazu-Hackathon'` to its actual directory in PowerShell. Run the same baseline command. The script reads Git objects using git show, without changing that checkout. Do not bypass a digest failure. With cached files you can rebuild and retest using `npm test`.
 
@@ -37,6 +42,6 @@ If raw GitHub is unavailable and you have a separate, authorized Git clone of th
 3. **Download results before refreshing**. Results live only in that tab. Ordinary scans save no photos. [Training photos](docs/TRAINING.md) are opt-in, reviewed locally and never uploaded by the lab. Treat exported identifiers as private. Keep exports outside Git.
 4. Turn off internet, reload the same URL, open the camera and repeat. Review [the phone checklist](docs/PHONE.md) before moving on.
 
-The lab uses full camera frames, the linear formats of the old reader and the old acceptance logic, plus these rules: six scan lines must agree on a code, not two; after two different codes share a frame, nothing is selected for one second. Before accepting a code it also rereads that frame turned 12 and 30 degrees each way, to look for a second one. A frame that reads nothing is tried once more at one of five angles in turn. It is a controlled baseline, not the complete old camera, shop catalogue or checkout. It cannot test cart duplication, product mapping or MRP. The frame agreement test is separate from native camera performance.
+The lab uses full camera frames, the linear formats of the old reader and the old acceptance logic, plus these rules: six scan lines must agree on a code, not two; after two different codes share a frame, nothing is selected for one second. Before accepting a code it also rereads that frame turned 12 and 30 degrees each way, to look for a second one. A frame that reads nothing is tried once more at one of five angles in turn. It is a controlled baseline, not the complete old camera, shop catalogue or checkout. It cannot test cart duplication or MRP. The frame agreement test is separate from native camera performance.
 
 [System order and test gates](docs/SYSTEMS.md) · [Agent instructions](CLAUDE.md)

@@ -51,14 +51,30 @@ let stream = null,
 const trials = [];
 const training = trainingPanel(controls);
 training.init();
+// V2 product lookup: off by default, loaded only when switched on. It is given
+// what the camera read, never the digits typed as the answer key.
+let product = null;
+el("lookup").checked = false;
+el("lookup").onchange = async () => {
+  el("lookup").disabled = true;
+  try {
+    product ??= (await import("./product.js")).productPanel(el("product"));
+    product.show(el("lookup").checked);
+  } catch {
+    el("lookup").checked = false;
+    status("Product lookup could not load. The barcode check still works.");
+  }
+  el("lookup").disabled = active;
+};
 function controls() {
   el("go").disabled = !stream || active || training.blocked();
   training.controls(active);
   el("open").disabled = !!stream || opening || !ready;
   el("stop").disabled = !stream && !opening;
-  for (const id of ["expected", "scene"]) el(id).disabled = active;
+  for (const id of ["expected", "scene", "lookup"]) el(id).disabled = active;
 }
 function stop() {
+  product?.cancel();
   epoch++;
   active = false;
   opening = false;
@@ -171,7 +187,9 @@ el("go").onclick = async () => {
   };
   const start = performance.now(),
     deadline = start + 2000;
-  const stats = {};
+  const stats = {},
+    seen = [];
+  product?.begin();
   let frames = 0,
     frameState = null,
     lastFrame = -1,
@@ -211,6 +229,7 @@ el("go").onclick = async () => {
         }
       frames++;
       const state = assess(reads);
+      seen.push(...reads);
       frameState = state;
       stats[state] = (stats[state] || 0) + 1;
       if (now > deadline) break;
@@ -265,5 +284,6 @@ el("go").onclick = async () => {
     training.capture(canvas, trials.at(-1), frameState);
     active = false;
     controls();
+    product?.finished({ code: candidate?.code ?? null, seen });
   }
 };
