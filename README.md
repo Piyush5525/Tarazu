@@ -1,8 +1,10 @@
 # Tarazu · Vision baseline
 
-**Current checkpoint: V2 product lookup.** V2 ready for teammate integration review. Physical validation is incomplete. This is a local experiment for Piyush’s side of the new project. No billing, cloud, uploads, model training or inventory changes. The page opens in the plain V1 barcode check, where a match only means the digits agree. The separate **Product lookup (V2 test)** switch uses practice shops and a public product list that can suggest names. A person confirms every product.
+**Current checkpoint: V3.2, camera reading that can refuse a second barcode. Only short phone tests done.** V2 ready for teammate integration review; its physical validation is incomplete too. This is a local experiment for Piyush’s side of the new project. No billing, cloud, uploads, model training or inventory changes. The page opens in the plain V1 barcode check, where a match only means the digits agree. The separate **Product lookup (V2 test)** switch uses practice shops and a public product list that can suggest names. A person confirms every product.
 
 V2: [architecture](docs/V2_ARCHITECTURE.md) · [how a product is identified](docs/V2_PRODUCT_IDENTIFICATION.md) · [link safety](docs/V2_MAPPING_SAFETY.md) · [product list audit](docs/V2_CATALOGUE_AUDIT.md) · [test results](docs/V2_TEST_RESULTS.md) · [phone test](docs/V2_MANUAL_TESTING.md) · [hand-off for the app](docs/HANDOFF.md)
+
+V3: [test results](docs/V3_TEST_RESULTS.md) · [phone test](docs/V3_MANUAL_TESTING.md) · [V3.1 and V3.2](docs/V31_SECOND_BARCODE.md) · [kept versions and their addresses](docs/VERSION_LINKS.md)
 
 ## Open in a fresh IDE
 
@@ -15,7 +17,7 @@ npm.cmd run baseline
 npm.cmd start
 ```
 
-On macOS/Linux use npm instead of npm.cmd. Wait for the tests to pass before starting the server. Open **http://127.0.0.1:4173/** in an external Chrome window. Stop the server with Ctrl+C. No Python, GPU, Colab, paid service, API key or extension is needed.
+On macOS/Linux use npm instead of npm.cmd. Wait for the tests to pass before starting the server. Open **http://127.0.0.1:4183/** in an external Chrome window. Stop the server with Ctrl+C. No Python, GPU, Colab, paid service, API key or extension is needed.
 
 ## What gets reused
 
@@ -42,6 +44,6 @@ If raw GitHub is unavailable and you have a separate, authorized Git clone of th
 3. **Download results before refreshing**. Results live only in that tab. Ordinary scans save no photos. [Training photos](docs/TRAINING.md) are opt-in, reviewed locally and never uploaded by the lab. Treat exported identifiers as private. Keep exports outside Git.
 4. Turn off internet, reload the same URL, open the camera and repeat. Review [the phone checklist](docs/PHONE.md) before moving on.
 
-The lab uses full camera frames, the linear formats of the old reader and the old acceptance logic, plus these rules: six scan lines must agree on a code, not two; after two different codes share a frame, nothing is selected for one second. Before accepting a code it also rereads that frame turned 12 and 30 degrees each way, to look for a second one. A frame that reads nothing is tried once more at one of five angles in turn. It is a controlled baseline, not the complete old camera, shop catalogue or checkout. It cannot test cart duplication or MRP. The frame agreement test is separate from native camera performance.
+The lab uses full camera frames, the linear formats of the old reader and the old acceptance logic, plus these rules: six scan lines must agree on a code, not two; one camera frame counts at most once; after two different codes in one attempt, nothing is selected any more. Before accepting a code it also rereads that frame turned 12 and 30 degrees each way, to look for a second one. A frame that reads nothing is tried once more at one of five angles in turn. The optional **V3 test** way of reading also evens out the light and accepts a number only if a second, different view shows it. It is a controlled baseline, not the complete old camera, shop catalogue or checkout. It cannot test cart duplication or MRP. The frame agreement test is separate from native camera performance.
 
 [System order and test gates](docs/SYSTEMS.md) · [Agent instructions](CLAUDE.md)

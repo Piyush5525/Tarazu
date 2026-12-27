@@ -5,8 +5,8 @@ You need the laptop, one Android phone with Chrome, a USB cable, a Tedhe Medhe p
 ## Part 1: connect
 
 1. On the laptop open Antigravity, then **Terminal → New Terminal**.
-2. Type `npm.cmd test` and press Enter. Expected: `pass 74` and `fail 0`.
-3. Type `npm.cmd start` and press Enter. Expected: `Tarazu lab  http://127.0.0.1:4173`. Leave this terminal open. If it says `EADDRINUSE`, the lab is already running, which is fine.
+2. V2 now runs from its kept copy, so new work cannot change it. See [kept versions](VERSION_LINKS.md).
+3. Type `node tools/start-version.mjs V2` and press Enter. Expected: a line with `V2  http://127.0.0.1:4173/`. Leave this terminal open.
 4. Connect the phone with the USB cable and unlock it. If it asks **Allow USB debugging?**, tap **Allow**.
 5. Open a second terminal with the **+** button. Paste this line and press Enter:
    `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:4173 tcp:4173`

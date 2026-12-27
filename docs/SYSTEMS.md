@@ -6,7 +6,7 @@ Start in the new repository. Keep the previous app and its deployment as referen
 | --- | --- | --- |
 | V1 • safety checks done, 30-product test pending | Offline camera and digit-check lab, GTIN rules and existing scan gate | Compare printed codes on two Android phones. Record failures and wrong digits separately. |
 | V2 • current, ready for teammate integration review, physical validation incomplete | Shop mapping, catalogue suggestions and scan candidate schema | Reproduce the Tedhe Medhe vs Red Bull incident. Check printed digits, accepted code, saved mapping and variant separately. No guessed link. |
-| V3 | Camera tuning and decoding options | Replay the same source clips, then test actual motion, reflection and held packets. Compare median and p95 latency with V1. |
+| V3 • short phone tests done, V3.2 against V3.1 on the iQOO pending | Camera tuning and decoding options | Replay the same source clips, then test actual motion, reflection and held packets. Compare median and p95 latency with V1. |
 | V4 | Data and optional detector | Only train if failures are linked to localization. Separate product families, cameras and sessions for evaluation. Check high-risk mistakes on unseen packets before adoption. |
 | V5 | Label OCR and recognition of MRP, manufacturing, best-before, expiry and lot | Rotate a real packet, verify every printed field. Preserve month precision. Never guess purchase cost. |
 | V6 | Offline performance and scanner handoff | Receive 50 packets once, sell five, remove one from cart before confirmation. After restart expect 46 left and a four-unit bill. Verify UI latency, repeat scans and stale session cancellation. |
