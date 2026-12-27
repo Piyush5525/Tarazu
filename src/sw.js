@@ -1,4 +1,4 @@
-const NAME = "tarazu-local-baseline-v1-training1-gate7-v2a";
+const NAME = "tarazu-lab-v3b";
 const urls = ["/", "/lab.js", "/reader.wasm", "/sample.png", "/product.js"];
 // Only V2 product lookup needs these, so the barcode check works without them.
 const extra = ["/catalogue.json", "/catalogue-licence.txt"];

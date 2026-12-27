@@ -3,6 +3,7 @@ import {
   LINE_FORMATS,
   readScan,
 } from "../.reference/shared/core/shop/scan-read.ts";
+import { distinctCodes } from "./v2/normalize.js";
 export { readScan };
 /** After two codes shared a frame, how long none may be selected. */
 export const SEVERAL_HOLD_MS = 1000;
@@ -28,6 +29,50 @@ export class ScanGate extends BaseGate {
   }
 }
 /**
+ * V3: one camera frame, one vote. However often a frame is decoded, cropped,
+ * turned or retried, it counts once. `frame` is the id from takeNewFrame().
+ * A repeated, older or unidentified frame never votes for a code, but a second
+ * code found in it still blocks the choice.
+ * One gate serves one attempt. Two different product codes anywhere in it, even
+ * seconds apart, mean two packets: from then on it never selects one.
+ */
+export class FrameGate extends ScanGate {
+  #frame = -Infinity;
+  #reads = [];
+  #codes = [];
+  /** Two different codes were read in this attempt. */
+  several = false;
+  willAccept(raw, now, frame) {
+    return (
+      frame > this.#frame && !this.#several(raw) && super.willAccept(raw, now)
+    );
+  }
+  #several(raw) {
+    return this.several || distinctCodes([...this.#codes, ...raw]).length > 1;
+  }
+  /** vote false: remember what the frame showed, but do not count it. */
+  push(raw, now, frame, vote = true) {
+    this.several = this.#several(raw);
+    // One reading of each code is enough to remember.
+    this.#codes = distinctCodes([...this.#codes, ...raw]).map((c) => ({
+      text: c.rawBarcode,
+      format: c.format,
+    }));
+    if (this.several) return { read: null, seen: "several" };
+    const fresh = Number.isFinite(frame) && frame > this.#frame;
+    if (fresh) {
+      this.#frame = frame;
+      this.#reads = [];
+    }
+    if (!vote) return { read: null, seen: "steadying" };
+    let all = raw;
+    if (frame === this.#frame) all = this.#reads = [...this.#reads, ...raw];
+    if (!fresh && new BaseGate().push(all, now).seen !== "several")
+      return { read: null, seen: "repeat" };
+    return super.push(all, now);
+  }
+}
+/**
  * The reader misses sharp barcodes that are slanted. When a frame gives nothing
  * it is read once more turned by one of these angles, a different one each time.
  * The reader also tries quarter turns itself, so these cover the full circle.
@@ -35,6 +80,40 @@ export class ScanGate extends BaseGate {
 export const SEARCH_TILTS = [-30, 30, -12, 45, 12];
 /** Before a code is accepted, the frame is reread to find a second one. */
 export const CHECK_TILTS = [-12, 12, -30, 30];
+/**
+ * The two ways of reading that can be compared in the lab. A view is the frame
+ * turned by some degrees, and with `even` its light evened out (contrast.js).
+ * search: one view per frame that gave nothing, in this order.
+ * check:  all of these before a code is accepted, to find a second one.
+ * confirm: a check view other than the one that found the code must read the
+ *          same code, or the frame gets no vote. A blurred or damaged barcode
+ *          can give a wrong number with a valid check digit, mostly from one
+ *          angle only.
+ * All other rules are the same in both modes.
+ */
+const plain = (degrees) => ({ degrees, even: false }),
+  even = (degrees) => ({ degrees, even: true });
+export const MODES = {
+  baseline: {
+    search: SEARCH_TILTS.map(plain),
+    check: CHECK_TILTS.map(plain),
+    confirm: false,
+  },
+  difficult: {
+    search: [even(0), plain(-30), even(30), plain(-12), even(45), plain(30), even(-30), plain(12), even(-12), plain(45), even(12)],
+    check: [even(0), even(-30), even(30), plain(-12), plain(12)],
+    confirm: true,
+  },
+};
+export const UPRIGHT = plain(0);
+export const otherViews = (views, found) =>
+  views.filter((v) => v.degrees !== found.degrees || v.even !== found.even);
+/** Did the other views read the same code as this frame's first reading? */
+export function confirmed(found, others) {
+  const codes = (l) => distinctCodes(l).map((c) => c.key);
+  const mine = codes(found);
+  return mine.length === 1 && codes(others).includes(mine[0]);
+}
 export const options = {
   formats: [...LINE_FORMATS],
   tryHarder: true,
@@ -52,6 +131,16 @@ export function compare(expected, read) {
   if (!expected) return "unscored";
   if (!read.gtin14) return "review";
   return read.gtin14 === expected.padStart(14, "0") ? "match" : "wrong-digits";
+}
+/** The first step that stopped an attempt without a result, for the export. */
+export function failedAt({ digits, decision, frames, stats }) {
+  if (digits) return null;
+  if (decision === "multiple") return "several codes";
+  if (!frames) return "camera: no new frame";
+  if (stats.candidate) return "agreement: too few frames agreed";
+  if (stats["validation rejected"]) return "validation: not a product code";
+  // The reader does not say whether it saw bars it could not decode.
+  return "reading: no code found or decoded";
 }
 export function assess(raw) {
   const valid = raw.map(readScan).filter(Boolean);

@@ -429,9 +429,14 @@ export function productPanel(root) {
       }
       log.push(entry);
       save.disabled = false;
-      if (!r.ok) return note(say(r.code));
+      if (!r.ok) {
+        note(say(r.code));
+        return entry;
+      }
       note("");
       render(r.candidate);
+      // For the lab's own results file. V2's file keeps no item.
+      return { ...entry, opened: r.candidate.productId };
     },
     cancel() {
       if (!shown) return;

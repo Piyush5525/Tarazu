@@ -31,6 +31,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(503).end("Run npm run baseline first.");
   }
 });
-server.listen(4173, "127.0.0.1", () =>
-  console.log("Tarazu lab  http://127.0.0.1:4173"),
+// Each version has its own port: docs/VERSION_LINKS.md
+server.listen(4183, "127.0.0.1", () =>
+  console.log("Tarazu V3 lab  http://127.0.0.1:4183"),
 );

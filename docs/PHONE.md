@@ -2,16 +2,16 @@
 
 ## Connect without deploying
 
-Open http://127.0.0.1:4173/ in Chrome on the laptop running npm start. Allow camera access, or test with an Android phone using Android platform tools and USB (below). Do not open the files directly or use an ordinary HTTP LAN address for camera testing.
+Open http://127.0.0.1:4183/ in Chrome on the laptop running npm start. Allow camera access, or test with an Android phone using Android platform tools and USB (below). Do not open the files directly or use an ordinary HTTP LAN address for camera testing.
 
 On a trusted development computer with USB debugging already enabled, connect the phone, allow the device connection and use another terminal:
 
 ```powershell
 adb devices
-adb reverse tcp:4173 tcp:4173
+adb reverse tcp:4183 tcp:4183
 ```
 
-Open http://127.0.0.1:4173/ on the phone in Chrome. Wait for “Local cache ready”. For the offline check, download any current results first. Unplug USB, disable Wi-Fi and mobile data and reopen the same address. Check camera permission again. After testing, reconnect, remove the mapping with `adb reverse --remove tcp:4173` and turn off USB debugging if you enabled it for this exercise. No need to install Android Studio or train models to test with a laptop webcam.
+Open http://127.0.0.1:4183/ on the phone in Chrome. Wait for “Local cache ready”. For the offline check, download any current results first. Unplug USB, disable Wi-Fi and mobile data and reopen the same address. Check camera permission again. After testing, reconnect, remove the mapping with `adb reverse --remove tcp:4183` and turn off USB debugging if you enabled it for this exercise. No need to install Android Studio or train models to test with a laptop webcam.
 
 ## First 10 attempts
 

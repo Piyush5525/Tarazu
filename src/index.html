@@ -2,7 +2,7 @@
 <html lang="en">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Tarazu • Camera baseline</title>
+  <title>Tarazu V3 • Camera test</title>
   <style>
     * {
       box-sizing: border-box;
@@ -191,7 +191,7 @@
   </style>
   <main>
     <header>TARAZU <small id="cache">Checking local files…</small></header>
-    <h1>Barcode check</h1>
+    <h1>Barcode check · V3</h1>
     <p>
       One packet per attempt. Only the digits are checked. No shop records are
       changed.
@@ -204,6 +204,34 @@
       <button id="open" disabled>Open camera</button
       ><button class="alt" id="stop" disabled>Stop</button>
     </div>
+    <section>
+      <label for="mode">Way of reading</label>
+      <select id="mode" autocomplete="off">
+        <option value="baseline">Baseline: reads like V2</option>
+        <option value="difficult">V3 test: difficult packets</option>
+      </select>
+      <details>
+        <summary>Camera settings</summary>
+        <label for="size">Picture size</label>
+        <select id="size" autocomplete="off">
+          <option value="standard">Standard, 1280 × 720</option>
+          <option value="high">High, 1920 × 1080, slower</option>
+        </select>
+        <label for="camera">Camera</label>
+        <select id="camera" autocomplete="off">
+          <option value="">Chosen by the phone</option>
+        </select>
+        <label
+          ><input id="light" type="checkbox" autocomplete="off" disabled />
+          Light</label
+        >
+        <label
+          ><input id="zoom" type="checkbox" autocomplete="off" disabled /> Zoom
+          2×</label
+        >
+        <p>Light and zoom work only where the camera offers them.</p>
+      </details>
+    </section>
     <section>
       <label for="expected">Printed digits, including the last digit</label>
       <input

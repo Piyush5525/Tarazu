@@ -10,6 +10,7 @@
     "baseline": "node tools/setup.mjs && node tools/build.mjs && node --test test/*.test.mjs",
     "test": "node tools/build.mjs && node --test test/*.test.mjs",
     "check:browser": "node tools/check-v2-browser.mjs",
+    "check:frames": "node tools/check-v3-frames.mjs",
     "start": "node tools/serve.mjs"
   },
   "dependencies": {
