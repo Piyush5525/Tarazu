@@ -2,6 +2,7 @@ import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
 import {
   FrameGate,
   MODES,
+  SecondBarcode,
   UPRIGHT,
   confirmed,
   otherViews,
@@ -24,7 +25,7 @@ import {
   setLight,
   setZoom,
 } from "./camera.js";
-export const BUILD = "V3.1-lab-1";
+export const BUILD = "V3.2-lab-1";
 const el = (id) => document.getElementById(id);
 const video = document.querySelector("video"),
   canvas = document.createElement("canvas");
@@ -288,7 +289,8 @@ el("go").onclick = async () => {
   const gate = new FrameGate(),
     id = ++epoch,
     mode = el("mode").value,
-    { search, check, confirm, guard } = MODES[mode],
+    { search, check, confirm, guard, patient } = MODES[mode],
+    watch = new SecondBarcode(patient),
     facts = cameraFacts(stream.getVideoTracks()[0]);
   stream.getVideoTracks()[0].onended = () => {
     if (id === epoch) stop();
@@ -306,6 +308,7 @@ el("go").onclick = async () => {
     unconfirmed = 0,
     turn = 0,
     second = null,
+    say = "vote",
     candidate = null,
     decision = "none",
     ms = null,
@@ -345,6 +348,7 @@ el("go").onclick = async () => {
       const reads = await read(pixels);
       if (id !== epoch) return;
       timing.readMs += since(t);
+      say = "vote";
       let foundBy = UPRIGHT,
         vote = true;
       if (!reads.length) {
@@ -361,7 +365,9 @@ el("go").onclick = async () => {
       if (guard && reads.length) {
         t = performance.now();
         const at = upright(reads[0].at, foundBy.degrees, canvas.width, canvas.height);
-        second = otherStripes(stripes(pixels), at)[0] ?? null;
+        const place = otherStripes(stripes(pixels), at)[0];
+        second = place ?? second;
+        say = watch.see(!!place);
         timing.guardMs += since(t);
       }
       const now = performance.now();
@@ -383,7 +389,7 @@ el("go").onclick = async () => {
       frameState = state;
       stats[state] = (stats[state] || 0) + 1;
       if (now > deadline) break;
-      const result = gate.push(reads, now, frame, vote && !second);
+      const result = gate.push(reads, now, frame, vote && say === "vote");
       if (result.read) {
         candidate = result.read;
         decision = "accepted";
@@ -395,7 +401,7 @@ el("go").onclick = async () => {
         decision = "multiple";
         break;
       }
-      if (second) {
+      if (say === "refuse") {
         // It looks like a barcode but was not read. Better no packet than the wrong one.
         decision = "second barcode";
         break;
@@ -411,6 +417,8 @@ el("go").onclick = async () => {
   }
   function finish() {
     if (id !== epoch || !active) return;
+    // Time ran out while waiting for clean pictures.
+    if (decision === "none" && watch.times) decision = "second barcode";
     const result = compare(expected, candidate);
     const digits = candidate?.code ?? null;
     trials.push({
@@ -436,6 +444,7 @@ el("go").onclick = async () => {
       decision,
       // Where the second barcode seemed to be, for looking at false refusals.
       second: second && Object.fromEntries(Object.entries(second).map(([k, v]) => [k, Math.round(v * 100) / 100])),
+      secondTimes: watch.times,
       failedAt: failedAt({ digits, decision, frames, stats }),
       timing: Object.fromEntries(
         Object.entries(timing).map(([k, v]) => [k, v === null ? null : Math.round(v)]),

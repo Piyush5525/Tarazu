@@ -2,7 +2,7 @@
 <html lang="en">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Tarazu V3.1 • Camera test</title>
+  <title>Tarazu V3.2 • Camera test</title>
   <style>
     * {
       box-sizing: border-box;
@@ -191,7 +191,7 @@
   </style>
   <main>
     <header>TARAZU <small id="cache">Checking local files…</small></header>
-    <h1>Barcode check · V3.1</h1>
+    <h1>Barcode check · V3.2</h1>
     <p>
       One packet per attempt. Only the digits are checked. No shop records are
       changed.
@@ -208,6 +208,7 @@
       <label for="mode">Way of reading</label>
       <select id="mode" autocomplete="off">
         <option value="baseline">Baseline: reads like V2</option>
+        <option value="patient">V3.2 test: refuses after a second look</option>
         <option value="guarded">V3.1 test: refuses a second barcode</option>
         <option value="difficult">V3 test: difficult packets</option>
       </select>

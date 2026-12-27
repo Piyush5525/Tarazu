@@ -92,6 +92,7 @@ export const CHECK_TILTS = [-12, 12, -30, 30];
  * All other rules are the same in every mode.
  * guard:  V3.1. Refuse when the frame also shows something that looks like a
  *         second barcode, even if it cannot be read (stripes.js).
+ * patient: V3.2. One such picture does not refuse yet, see SecondBarcode.
  */
 const plain = (degrees) => ({ degrees, even: false }),
   even = (degrees) => ({ degrees, even: true });
@@ -103,12 +104,39 @@ const baseline = {
 export const MODES = {
   baseline,
   guarded: { ...baseline, guard: true },
+  patient: { ...baseline, guard: true, patient: true },
   difficult: {
     search: [even(0), plain(-30), even(30), plain(-12), even(45), plain(30), even(-30), plain(12), even(-12), plain(45), even(12)],
     check: [even(0), even(-30), even(30), plain(-12), plain(12)],
     confirm: true,
   },
 };
+/**
+ * Decides over the pictures of one attempt what a possible second barcode means.
+ * V3.1: the first picture that shows one refuses. V3.2 (patient): print on a can
+ * can look like bars for a moment. So the first one only takes away the vote and
+ * asks for three clean pictures in a row; the second one refuses.
+ */
+export class SecondBarcode {
+  static CLEAN = 3;
+  #patient;
+  #clean = 0;
+  /** Pictures that showed one. */
+  times = 0;
+  constructor(patient = false) {
+    this.#patient = patient;
+  }
+  /** A picture in which a code was read. @returns "refuse" | "wait" | "vote" */
+  see(another) {
+    if (another) {
+      this.times++;
+      this.#clean = 0;
+      return this.#patient && this.times < 2 ? "wait" : "refuse";
+    }
+    this.#clean++;
+    return this.times && this.#clean < SecondBarcode.CLEAN ? "wait" : "vote";
+  }
+}
 export const UPRIGHT = plain(0);
 export const otherViews = (views, found) =>
   views.filter((v) => v.degrees !== found.degrees || v.even !== found.even);

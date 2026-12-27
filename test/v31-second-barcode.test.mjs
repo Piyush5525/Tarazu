@@ -1,7 +1,7 @@
 // A second barcode that cannot be read must still stop the choice.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MODES, failedAt } from "../.lab/core.mjs";
+import { MODES, SecondBarcode, failedAt } from "../.lab/core.mjs";
 import { otherStripes, stripes, upright } from "../.lab/stripes.mjs";
 
 const W = 1280, H = 720;
@@ -42,4 +42,10 @@ test("a place found in a turned view is brought back to the upright picture", ()
 test("only the V3.1 way has the new rule; it reads exactly like Baseline", () => {
   const { guard, ...rest } = MODES.guarded; assert.equal(guard, true); assert.deepEqual(rest, MODES.baseline); assert.ok(!MODES.baseline.guard && !MODES.difficult.guard);
   assert.equal(failedAt({ digits: null, decision: "second barcode", frames: 2, stats: { candidate: 2 } }), "a second barcode in view, not read");
+});
+test("V3.1 refuses at once; V3.2 refuses at the second sight", () => {
+  const run = (patient, seen) => { const w = new SecondBarcode(patient); return [...seen].map((c) => w.see(c === "x")).join(" "); };
+  assert.equal(run(false, ".x"), "vote refuse"); assert.equal(run(true, "xx"), "wait refuse"); assert.equal(run(true, ".x.x"), "vote wait wait refuse");
+  assert.equal(run(true, "x...."), "wait wait wait vote vote"); assert.equal(run(true, "x..x"), "wait wait wait refuse"); assert.equal(run(true, "..."), "vote vote vote");
+  const { patient, ...rest } = MODES.patient; assert.equal(patient, true); assert.deepEqual(rest, MODES.guarded);
 });
