@@ -66,7 +66,7 @@ await build({
   format: "esm",
   outfile: ".lab/core.mjs",
 });
-for (const f of ["frame", "contrast", "camera"])
+for (const f of ["frame", "contrast", "camera", "stripes"])
   await copyFile(`src/${f}.js`, `.lab/${f}.mjs`);
 const wasmBinary = readFileSync(
   require.resolve("zxing-wasm/writer/zxing_writer.wasm"),

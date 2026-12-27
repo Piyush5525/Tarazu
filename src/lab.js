@@ -15,6 +15,7 @@ import {
 import { trainingPanel } from "./training.js";
 import { frameClock, takeNewFrame } from "./frame.js";
 import { evenLight } from "./contrast.js";
+import { otherStripes, stripes, upright } from "./stripes.js";
 import {
   SIZES,
   cameraFacts,
@@ -23,7 +24,7 @@ import {
   setLight,
   setZoom,
 } from "./camera.js";
-export const BUILD = "V3-lab-1";
+export const BUILD = "V3.1-lab-1";
 const el = (id) => document.getElementById(id);
 const video = document.querySelector("video"),
   canvas = document.createElement("canvas");
@@ -37,7 +38,12 @@ async function read(pixels, settings = options) {
   const found = await readBarcodes(pixels, settings);
   return found
     .filter((r) => r.isValid)
-    .map((r) => ({ text: r.text, format: String(r.format) }));
+    .map((r) => {
+      const p = r.position,
+        four = [p.topLeft, p.topRight, p.bottomRight, p.bottomLeft],
+        middle = (k) => four.reduce((sum, c) => sum + c[k], 0) / 4;
+      return { text: r.text, format: String(r.format), at: { x: middle("x"), y: middle("y") } };
+    });
 }
 /** Read the frame already in `canvas` again, as another view (see MODES). */
 function readView({ degrees, even }, upright, settings) {
@@ -282,7 +288,7 @@ el("go").onclick = async () => {
   const gate = new FrameGate(),
     id = ++epoch,
     mode = el("mode").value,
-    { search, check, confirm } = MODES[mode],
+    { search, check, confirm, guard } = MODES[mode],
     facts = cameraFacts(stream.getVideoTracks()[0]);
   stream.getVideoTracks()[0].onended = () => {
     if (id === epoch) stop();
@@ -299,11 +305,12 @@ el("go").onclick = async () => {
     repeatsRefused = 0,
     unconfirmed = 0,
     turn = 0,
+    second = null,
     candidate = null,
     decision = "none",
     ms = null,
     light = null;
-  const timing = { firstFrameMs: null, firstCodeMs: null, readMs: 0, searchMs: 0, checkMs: 0 };
+  const timing = { firstFrameMs: null, firstCodeMs: null, readMs: 0, searchMs: 0, checkMs: 0, guardMs: 0 };
   const since = (t) => performance.now() - t;
   active = true;
   controls();
@@ -351,6 +358,12 @@ el("go").onclick = async () => {
       }
       if (reads.length) timing.firstCodeMs ??= Math.round(since(start));
       else light = brightness(pixels);
+      if (guard && reads.length) {
+        t = performance.now();
+        const at = upright(reads[0].at, foundBy.degrees, canvas.width, canvas.height);
+        second = otherStripes(stripes(pixels), at)[0] ?? null;
+        timing.guardMs += since(t);
+      }
       const now = performance.now();
       if (now <= deadline && gate.willAccept(reads, now, frame)) {
         t = performance.now();
@@ -370,7 +383,7 @@ el("go").onclick = async () => {
       frameState = state;
       stats[state] = (stats[state] || 0) + 1;
       if (now > deadline) break;
-      const result = gate.push(reads, now, frame, vote);
+      const result = gate.push(reads, now, frame, vote && !second);
       if (result.read) {
         candidate = result.read;
         decision = "accepted";
@@ -380,6 +393,11 @@ el("go").onclick = async () => {
       if (gate.several) {
         // Waiting longer could only hide the other packet again.
         decision = "multiple";
+        break;
+      }
+      if (second) {
+        // It looks like a barcode but was not read. Better no packet than the wrong one.
+        decision = "second barcode";
         break;
       }
     }
@@ -416,6 +434,8 @@ el("go").onclick = async () => {
       build: BUILD,
       mode,
       decision,
+      // Where the second barcode seemed to be, for looking at false refusals.
+      second: second && Object.fromEntries(Object.entries(second).map(([k, v]) => [k, Math.round(v * 100) / 100])),
       failedAt: failedAt({ digits, decision, frames, stats }),
       timing: Object.fromEntries(
         Object.entries(timing).map(([k, v]) => [k, v === null ? null : Math.round(v)]),
@@ -469,6 +489,8 @@ function brightness({ data }) {
 function advice(decision, digits, light) {
   if (digits) return "";
   if (decision === "multiple") return ". Two barcodes seen. Show one packet.";
+  if (decision === "second barcode")
+    return ". A second barcode seems to be in view. Show one packet.";
   if (light !== null && light < 45) return ". It is dark here. Use more light.";
   return ". Show the whole barcode, flat and without reflections.";
 }

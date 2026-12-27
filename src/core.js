@@ -89,16 +89,20 @@ export const CHECK_TILTS = [-12, 12, -30, 30];
  *          same code, or the frame gets no vote. A blurred or damaged barcode
  *          can give a wrong number with a valid check digit, mostly from one
  *          angle only.
- * All other rules are the same in both modes.
+ * All other rules are the same in every mode.
+ * guard:  V3.1. Refuse when the frame also shows something that looks like a
+ *         second barcode, even if it cannot be read (stripes.js).
  */
 const plain = (degrees) => ({ degrees, even: false }),
   even = (degrees) => ({ degrees, even: true });
+const baseline = {
+  search: SEARCH_TILTS.map(plain),
+  check: CHECK_TILTS.map(plain),
+  confirm: false,
+};
 export const MODES = {
-  baseline: {
-    search: SEARCH_TILTS.map(plain),
-    check: CHECK_TILTS.map(plain),
-    confirm: false,
-  },
+  baseline,
+  guarded: { ...baseline, guard: true },
   difficult: {
     search: [even(0), plain(-30), even(30), plain(-12), even(45), plain(30), even(-30), plain(12), even(-12), plain(45), even(12)],
     check: [even(0), even(-30), even(30), plain(-12), plain(12)],
@@ -136,6 +140,7 @@ export function compare(expected, read) {
 export function failedAt({ digits, decision, frames, stats }) {
   if (digits) return null;
   if (decision === "multiple") return "several codes";
+  if (decision === "second barcode") return "a second barcode in view, not read";
   if (!frames) return "camera: no new frame";
   if (stats.candidate) return "agreement: too few frames agreed";
   if (stats["validation rejected"]) return "validation: not a product code";
