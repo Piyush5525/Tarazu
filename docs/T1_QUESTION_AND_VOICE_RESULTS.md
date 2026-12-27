@@ -64,6 +64,29 @@ Faults found and fixed, each with a test in [test/t1-unsold.test.mjs](../test/t1
 - A helper who may not see sales could still get a list of unsold goods.
 - A phone without a speech file was told that the microphone was refused.
 
+## Phone test of T1.1 and what T1.2 changes, 28 December 2026
+
+Piyush typed 23 questions of their own on the iQOO, as the owner. First tries: 4 correct, 2 fair questions back, 10 wrong, 6 needless questions, 1 needless refusal. No amount or date was wrong; Tara mostly answered a different question. The Helper view was not tested.
+
+T1.2 changes:
+
+- What a customer bought, who bought more, and what a customer paid back come from bills that carry the customer's name. The answer says how many bills had no name.
+- "What products were sold" lists them. "How many customers came" gives the number of bills and says visitors are not counted.
+- Weather, cricket, news and the like get a plain "not in the shop's records".
+- "What should I order to earn more" gives the order suggestion and says more profit cannot be promised. A command to order is still refused.
+- Words spelt as they sound (esi, हमे, ह) are read. Words that may be goods are still asked about.
+- "daal" in a question was skipped as "put", so the whole shop's sale was given. It is now asked about.
+
+| Check | T1.1 | T1.2 |
+| --- | --- | --- |
+| Second set, 130 questions | 128 | 127 |
+| Third set, 129 questions | 128 | 127 |
+| Final set, 163 questions | 163 | 161 |
+
+The four lost points are one deliberate change: those sets expect "I do not know the word weather, is it a product?", and T1.2 now says it is outside the shop's records. The sets were left as they are.
+
+The 23 questions now get the intended reply, but they were known while T1.2 was written. Only new questions can show whether Tara is better. Piyush typed new questions into T1.2 on the iQOO on 28 December 2026. Those results have not been read or scored.
+
 ## Checked example, in three languages
 
 Typed into the lab in Chrome. The report opened from the answer shows the same figures.

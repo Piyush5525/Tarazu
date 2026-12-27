@@ -51,13 +51,14 @@ Separate from the V1 to V6 command. Each one first checks that the kept copy is 
 
 | Lab | Command | Address |
 | --- | --- | --- |
+| T1.2, Tara, 28 December. Typed on the iQOO, results not reviewed | `node tools/start-labs.mjs T1.2` | http://127.0.0.1:4201/ |
 | T1.1, Tara, 27 December | `node tools/start-labs.mjs T1.1` | http://127.0.0.1:4193/ |
 | A1.1, reports, 27 December | `node tools/start-labs.mjs A1.1` | http://127.0.0.1:4194/ |
 | T1, Tara, 25 December | `node tools/start-labs.mjs T1` | http://127.0.0.1:4191/ |
 | A1, reports, 25 December | `node tools/start-labs.mjs A1` | http://127.0.0.1:4192/ |
-| Check all, start nothing | `node tools/start-labs.mjs --check T1 A1 T1.1 A1.1` | none |
+| Check all, start nothing | `node tools/start-labs.mjs --check T1 A1 T1.1 A1.1 T1.2` | none |
 
-Kept source: T1 and A1 `aa1e8ebd095c48c01b8305936a6bf39c81318e29e80706f0ab6ea820b9567358`, T1.1 and A1.1 `a06de660113b98ada82b1e9d25a09124b366eda0511c66ec1998016f026d0c9c`, in `E:\Tarazu-versions`.
+Kept source: T1 and A1 `aa1e8ebd095c48c01b8305936a6bf39c81318e29e80706f0ab6ea820b9567358`, T1.1 and A1.1 `a06de660113b98ada82b1e9d25a09124b366eda0511c66ec1998016f026d0c9c`, T1.2 `a6bc567736ec8ecd18aef92ebff462e87a73b9785a19db55b51aa8559f4172a4`, in `E:\Tarazu-versions`.
 
 ## Results
 

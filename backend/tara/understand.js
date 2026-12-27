@@ -1,14 +1,14 @@
 // From words to a small, checked question. No figures are touched here and
 // nothing here can write. Text is data: it is matched, never executed.
 import { addDays, between, dayOf, isDay, monthEnd, monthStart, period, weekday } from "../shop/time.js";
-import { ALSO, GOODS, GROUPS, LEXICON, MONTHS, NUMBERS, PHRASES, WEEKDAYS, clean, distance, slips } from "./words.js";
+import { ALSO, GOODS, GROUPS, LEXICON, LOOSE, MONTHS, NUMBERS, PHRASES, WEEKDAYS, clean, distance, loose, slips } from "./words.js";
 
-export const METRICS = ["sales", "itemSales", "collections", "refunds", "creditGiven", "outstanding", "repaid", "profit", "top", "slow", "dead", "stockouts", "stock", "shelf", "expiry", "waste", "forecastToday", "forecastShop", "forecastItem", "reorder", "reorderWhy", "daysLeft", "runout", "report"];
+export const METRICS = ["soldList", "bills", "bought", "buyers", "sales", "itemSales", "collections", "refunds", "creditGiven", "outstanding", "repaid", "profit", "top", "slow", "dead", "stockouts", "stock", "shelf", "expiry", "waste", "forecastToday", "forecastShop", "forecastItem", "reorder", "reorderWhy", "daysLeft", "runout", "report"];
 const PERIODS = /^(today|yesterday|thisWeek|lastWeek|thisMonth|lastMonth|last([1-9]|[1-9]\d|[12]\d\d|3[0-5]\d))$/;
 
 /** The only shape an answer is ever computed from. Also the gate for proposals from an online helper. */
 export function checkQuery(q) {
-  const allowed = { v: 1, metric: 1, period: 1, compare: 1, products: 1, group: 1, way: 1, basis: 1, days: 1, customerId: 1, report: 1, part: 1 };
+  const allowed = { v: 1, metric: 1, period: 1, compare: 1, products: 1, group: 1, way: 1, basis: 1, days: 1, customerId: 1, customers: 1, aim: 1, report: 1, part: 1 };
   if (!q || typeof q !== "object" || Array.isArray(q)) return "not an object";
   for (const k of Object.keys(q)) if (!allowed[k]) return "unknown field " + k;
   if (q.v !== 1 || !METRICS.includes(q.metric)) return "metric";
@@ -16,6 +16,8 @@ export function checkQuery(q) {
   if (q.period != null && !per(q.period)) return "period";
   if (q.compare != null && q.compare !== true && !per(q.compare)) return "compare";
   if (q.products != null && !(Array.isArray(q.products) && q.products.length && q.products.length <= 500 && q.products.every((p) => typeof p === "string"))) return "products";
+  if (q.customers != null && !(Array.isArray(q.customers) && q.customers.length > 1 && q.customers.length <= 20 && q.customers.every((p) => typeof p === "string"))) return "customers";
+  if (q.aim != null && q.aim !== "profit") return "aim";
   if (q.way != null && !["cash", "upi"].includes(q.way)) return "way";
   if (q.basis != null && !["units", "money", "profit"].includes(q.basis)) return "basis";
   if (q.days != null && !(Number.isInteger(q.days) && q.days >= 1 && q.days <= 90)) return "days";
@@ -169,6 +171,7 @@ export function understand(text, { view, now, clock, last = null }) {
   let tokens = mark(text);
   const goods = findProducts(tokens, view.products), T = new Set(), unknown = [];
   let group = null, customer = null;
+  const customers = [], meet = (id) => { customer = id; if (!customers.includes(id)) customers.push(id); };
   tokens.forEach((t, i) => {
     if (t.tags?.[0] === "colddrink") { group = "cold drink"; t.tags = []; return; }
     if (/^\d+(\.\d+)?$/.test(t.w)) t.n = +t.w; else if (NUMBERS.has(t.w)) t.n = NUMBERS.get(t.w);
@@ -178,15 +181,18 @@ export function understand(text, { view, now, clock, last = null }) {
     if (t.w === "cold" && ["drink", "drinks"].includes(tokens[i + 1]?.w)) { group = "cold drink"; t.tags = tokens[i + 1].tags = []; return; }
     if (LEXICON.has(t.w)) { t.tags = ALSO.get(t.w) ?? (LEXICON.get(t.w) ? [LEXICON.get(t.w)] : []); return; }
     if (t.n || MONTHS.has(t.w) || WEEKDAYS.has(t.w) || /^\d/.test(t.w) || UNIT[t.w]) { t.tags = []; return; }
-    const who = view.dues?.find((d) => clean(d.name).split(" ")[0] === t.w || clean(d.name).split(" ")[0] + "s" === t.w);
-    if (who) { customer = who.customerId; t.tags = []; return; }
+    const who = view.dues?.find((d) => { const n = clean(d.name).split(" ")[0]; return n === t.w || n + "s" === t.w || (n.length > 3 && loose(n) === loose(t.w)); });
+    if (who) { meet(who.customerId); t.tags = []; return; }
+    // the same word, spelt as it sounds
+    const same = !GOODS.has(t.w) && LOOSE.get(loose(t.w));
+    if (same?.[0]) { t.fixed = same[0]; t.tags = ALSO.get(same[0]) ?? (same[1] ? [same[1]] : []); return; }
     // one slip in a known word
     let best = slips(t.w) + 1, hit = null;
     if (!GOODS.has(t.w)) for (const [w, tag] of LEXICON) { if (w.length < 4 || (tag === "" && !CORE.has(w)) || w[0] !== t.w[0] || FIRM.has(w) || tag === "WRITE") continue; const d = distance(t.w, w, slips(t.w)); if (d < best) { best = d; hit = [w, tag]; } else if (d === best && hit && hit[1] !== tag && hit[1] === "") hit = [w, tag]; }
     for (const [w, c] of GROUPS) { const d = distance(t.w, w, slips(t.w)); if (w.length >= 5 && d < best) { best = d; hit = [w, null, c]; } }
     if (hit) { t.fixed = hit[0]; if (hit[2]) { group = hit[2]; t.tags = []; } else t.tags = ALSO.get(hit[0]) ?? (hit[1] ? [hit[1]] : []); return; }
     // a customer's name in the other script: मीना, Meena
-    if (/[\u0900-\u097f]/.test(t.w)) { const same = view.dues?.filter((d) => bones(clean(d.name).split(" ")[0]) === bones(t.w)) ?? []; if (same.length === 1 && bones(t.w).length > 1) { customer = same[0].customerId; t.tags = []; return; } }
+    if (/[\u0900-\u097f]/.test(t.w)) { const same = view.dues?.filter((d) => bones(clean(d.name).split(" ")[0]) === bones(t.w)) ?? []; if (same.length === 1 && (bones(t.w).length > 1 || (/^[आअ].*ा$/.test(t.w) && /^a.*a$/.test(clean(same[0].name).split(" ")[0])))) { meet(same[0].customerId); t.tags = []; return; } }
     t.tags = [];
     unknown.push(t.w);
   });
@@ -197,9 +203,11 @@ export function understand(text, { view, now, clock, last = null }) {
 
   // ---- changes to the books are refused before anything is looked up
   const tells = has("TELL"), question = has("WHICH", "WHY") || /\b(how|what|kitn|kya|kaun|should|chahiye)|कितन|क्या|कौन|চাহ|কত/.test(clean(text)), first = tokens.find((t) => t.tags.length || t.product)?.tags ?? [];
-  const givesOrder = tokens.some((t, i) => i > 0 && t.tags.includes("GIVE_ME") && !/^(you|i|we|they|does)$/.test(tokens[i + 1]?.w ?? "")) && !tells, please = /\bkar (do|lo|dena|dijiye|dijie)\b|कर (दो|लो|देना|दीजिए)|(^| )(karo|kijiye|करो|कीजिए)( |$)/.test(clean(text));
-  if (has("WRITE") && (givesOrder || please || !question || first[0] === "WRITE")) return { kind: "refuse", what: has("BILL") ? "bill" : has("PRICE") ? "price" : has("CREDIT", "CASH", "UPI", "REPAY", "DUE", "MONEY") ? "money" : has("ORDER") ? "order" : "stock" };
-  if (has("ORDER") && ((please && !/(^| )(kya|kitn|क्या|कितन)/.test(clean(text))) || (givesOrder && !question) || (first[0] === "ORDER" && !question && !has("WHY") && !/suggest|list/.test(clean(text))) || /\b(place|for me)\b/.test(clean(text))) && !tells) return { kind: "refuse", what: "order" };
+  const givesOrder = tokens.some((t, i) => i > 0 && t.tags.includes("GIVE_ME") && !/^(you|i|we|they|does)$/.test(tokens[i + 1]?.w ?? "")) && !tells, please = /\bka?r (do|lo|dena|dijiye|dijie)\b|(^| )kro( |$)|कर (दो|लो|देना|दीजिए)|(^| )(karo|kijiye|करो|कीजिए)( |$)/.test(clean(text));
+  // "what should I order to earn more": advice, not an order
+  const advice = has("ORDER") && has("PROFIT", "EARN") && !has("PAST") && !please && !has("PRICE") && /(^| )(what|which|kya|kaunsa|kaunsi|konsa|konsi|kaun|क्या|कौन|कौनसा|कौनसी)( |$)/.test(clean(text)) && !/\b(place|for me)\b/.test(clean(text));
+  if (!advice && has("WRITE") && (givesOrder || please || !question || first[0] === "WRITE")) return { kind: "refuse", what: has("BILL") ? "bill" : has("PRICE") ? "price" : has("CREDIT", "CASH", "UPI", "REPAY", "DUE", "MONEY") || customer ? "money" : has("ORDER") ? "order" : "stock" };
+  if (!advice && has("ORDER") && ((please && !/(^| )(kya|kitn|क्या|कितन)/.test(clean(text))) || (givesOrder && !question) || (first[0] === "ORDER" && !question && !(customer && /\S .*(purchases?|kharid\S*|खरीद\S*)( |$)/.test(clean(text))) && !has("WHY") && !/suggest|list/.test(clean(text))) || /\b(place|for me)\b/.test(clean(text))) && !tells) return { kind: "refuse", what: "order" };
   if (has("BILL") && (givesOrder || please || (/\b(make|banao|bana)\b/.test(clean(text)) && !question))) return { kind: "refuse", what: "bill" };
   if (please && !question && !tells && (has("STOCK") || goods.mentions) && !has("PRICE", "SALE", "REPORT")) return { kind: "refuse", what: "stock" };
   if (please && !question && !tells && has("REPAY", "CREDIT", "DUE")) return { kind: "refuse", what: "money" };
@@ -242,7 +250,8 @@ export function understand(text, { view, now, clock, last = null }) {
   if (main?.from && (/(^| )since( |$)/.test(clean(text)) || (/(^| )(se|से)( |$)/.test(clean(text)) && has("DEAD", "SOFAR") && past.length === 1 && main.to <= dayOf(now, clock)))) main = { from: main.from, to: dayOf(now, clock) };
 
   // ---- what is asked
-  const future = has("FUTURE", "FSALE") || !!next, sale = has("SALE", "FSALE", "BEST") || (has("CHALTA") && has("FAST", "SLOW", "LOW")), q = { v: 1, metric: null }, way = has("CASH") !== has("UPI") ? (has("CASH") ? "cash" : "upi") : null;
+  let sale = has("SALE", "FSALE", "BEST") || (has("CHALTA") && has("FAST", "SLOW", "LOW"));
+  const future = has("FUTURE", "FSALE") || !!next, q = { v: 1, metric: null }, way = has("CASH") !== has("UPI") ? (has("CASH") ? "cash" : "upi") : null;
   // Six different things about goods that do not move. "Not sold" is a fact about
   // sales and never becomes waste; waste is only what someone wrote off.
   const said = clean(text), still = /(^| )(still|abhi bhi|ab bhi|अभी भी|अब भी)( |$)/.test(said);
@@ -259,8 +268,40 @@ export function understand(text, { view, now, clock, last = null }) {
   if (/(^| )(which days?|what days?|kis din|kaunse din|किस दिन|कौनसे दिन|कौन से दिन)( |$)/.test(said)) return { kind: "unknown", why: "NOT_SUPPORTED", what: "which day" };
   if (/(khatam|khatm|finished|खत्म|empty) (nahi|nahin|नहीं)( |$)|(^| )not (yet )?(finished|empty|out of stock)( |$)/.test(said)) return { kind: "unknown", why: "NOT_SUPPORTED", what: "the opposite" };
   const unpaid = has("NOT") && has("REPAY", "PAID") && (has("CREDIT", "DUE") || /(^| )(who|kisne|kis kis ne|किसने|kaun|कौन)( |$)/.test(said));
+  // "daal" is "put" only in an order, and those were refused above. In a question it is lentils.
+  strange.push(...tokens.filter((t) => t.tags.includes("WRITE") && /^daa?l$/.test(t.w)).map((t) => t.w));
+  // ---- customers: how many bills, who bought, what one of them bought
+  const no = (what) => ({ kind: "unknown", why: "NOT_SUPPORTED", what });
+  if (has("OUTSIDE")) { if (!ids && !group && !customer && !has("SALE", "FSALE", "STOCK", "ORDER", "PROFIT", "EARN", "CASH", "UPI", "DUE", "CREDIT", "REPAY", "EXPIRY", "WASTE", "REPORT", "REFUND")) return { kind: "unknown", why: "OUTSIDE" }; strange.push(...tokens.filter((t) => t.tags.includes("OUTSIDE")).map((t) => t.w)); }
+  const money = has("DUE", "CREDIT", "REPAY", "PAID", "CASH", "UPI", "REFUND", "PROFIT", "EARN", "MONEY"), buyVerb = has("BOUGHT") || /(^| )(buy|buying|purchase|purchasing|kharid\S*|khareed\S*|खरीद\S*)( |$)/.test(said);
+  const heads = /(^| )(how many|number of|count of|total|kitne|kitni|ktne|kitney|कितने|कितनी) (\S+ )?(customers?|visitors?|people|grah?ak\S*|log|logo|logon|bills?|ग्राहक\S*|लोग|लोगों|बिल)( |$)|(^| )(customers?|visitors?|grahak\S*|bills?|ग्राहक\S*|बिल) (count|number|kitne|कितने)( |$)|(^| )footfall( |$)/.test(said);
+  const buyer = /(^| )(who|kisne|kis kis ne|kis ne|किसने|किस ने|which (customers?|person)|kis grahak|किस ग्राहक|kaun(?! s[aie])|kon(?! s[aie])|कौन(?! स[ािे]))( |$)/.test(said);
+  if (heads && !money && !customer) {
+    if (future || has("NOT", "WHY") || /(^| )(new|naye|nayi|regular|repeat|नए|नये)( |$)/.test(said)) return no("customers");
+    pick("bills");
+  } else if (customer && !has("WHY", "REPORT") && !unpaid) {
+    const owing = has("DUE", "CREDIT"), took = /(^| )(took|taken|liya|liye|li|le (gaya|gayi|gaye)|लिया|लिए|ली|ले (गया|गई|गए))( |$)/.test(said), buys = buyVerb || sale || (took && !owing);
+    const gaveBack = has("REFUND") && /(^| )(ne|ने) (\S+ ){0,3}(wapas|vapas|वापस)( |$)/.test(said) && !/(^| )(samaan|saman|maal|kya|सामान|माल|क्या)( |$)/.test(said) && !ids; // money, unless goods are named
+    if (future && !owing) return no("customers");
+    if (!owing && (has("PROFIT", "EARN", "WASTE", "EXPIRY", "PRICE") || (has("REFUND") && !gaveBack))) return no("customers");
+    if (buys && (has("NOT") || has("CREDIT"))) return no("customers");
+    if (customers.length > 1) { if (owing) pick("outstanding", { customers }); else if (has("REPAY", "PAID", "COLLECT", "GAVE")) return no("customers"); else if (buys || has("FAST", "BEST")) pick("buyers", { customers }); else pick("outstanding", { customers }); }
+    else if (buys && !has("DUE", "REPAY")) pick("bought", { customerId: customer });
+    else if (!owing && (has("REPAY", "PAID", "COLLECT", "GAVE") || gaveBack)) pick(has("GAVE") && !has("REPAY", "PAID", "MONEY") && /(^| )(ko|को)( |$)/.test(said) ? "bought" : "repaid", { customerId: customer });
+    else if (!owing && !buys && last?.customerId && ["bought", "repaid"].includes(last.metric) && tokens.length <= 4) pick(last.metric, { customerId: customer, period: last.period });
+    else pick("outstanding", { customerId: customer });
+  } else if (!money && !future && ((buyer && has("BOUGHT")) || (has("CUSTOMER") && (has("FAST", "BEST") || /(^| )(top|best|biggest|sabse (accha|achha|acha|bada)|सबसे (अच्छा|बडा))( |$)/.test(said)) && !ids && !/(^| )(what|kya|क्या)( |$)|products?|items?|samaan|maal/.test(said)))) {
+    if (has("NOT") && has("CUSTOMER")) return no("customers");
+    if (!noBuyer && !has("DEAD")) pick("buyers");
+  } else if (!noBuyer && !has("DEAD") && (has("BOUGHT") || (buyVerb && /(^| )(did|have)( |$)/.test(said) && !/(^| )(should|need|to)( |$)/.test(said))) && /(^| )(i|we|maine|humne|hamne|mene|मैंने|हमने)( |$)/.test(said)) return no("receipts");
+  const custom = !!q.metric;
+  // "what did customers buy today" asks what was sold
+  if (!custom && !future && !unsold && buyVerb && (has("BOUGHT") || (has("CUSTOMER") && (has("PAST", "FAST") || /(^| )(do|does)( |$)/.test(said))))) { sale = true; T.delete("ORDER"); }
+  const listed = sale && !cmp && !ids && !future && !has("TOTAL", "MONEY", "FAST", "SLOW", "LOW", "BEST", "WHY", "CREDIT", "COMPARE") && !/(^| )(how much|how many|kitn\S*|ktn\S*|कितन\S*|amount)( |$)/.test(said) && (soldWord || buyVerb)
+    && (/(^| )(what|which|kya|kaunsa|kaunsi|kaunse|kaun|konsa|konsi|konse|list|kin|क्या|कौन|कौनसा|कौनसी|कौनसे|किन|लिस्ट)( |$)/.test(said)) && !/(^| )(the|my|ki|total|की) (sell|sale|sales|selling)( |$)|what (is|was) (the )?(sell|sale)/.test(said);
   if (has("GOODSIN")) return { kind: "unknown", why: "NOT_SUPPORTED", what: "receipts" };
-  if (has("WHY") && (has("ORDER") || (last && ORDERING.includes(last.metric)))) pick("reorderWhy");
+  if (custom); // settled above
+  else if (has("WHY") && (has("ORDER") || (last && ORDERING.includes(last.metric)))) pick("reorderWhy");
   else if (has("WHY")) return { kind: "unknown", why: "NOT_SUPPORTED", what: "why" };
   else if (has("REPORT")) pick("report", { report: /Month/.test(typeof main === "string" ? main : "") || tokens.some((t) => t.tags.includes("MONTH")) ? "month" : "week" });
   else if (unsold && has("WASTE")) ask.unsoldOrWaste = true;
@@ -275,7 +316,7 @@ export function understand(text, { view, now, clock, last = null }) {
   else if (has("DELIVERY") && (has("RUNOUT", "OUT", "LOW") || /before|pehle|पहले|আগে/.test(clean(text)))) pick("runout");
   else if ((has("HOWLONG") && (has("STOCK", "LAST_LONG", "RUNOUT", "OUT", "LEFTOVER") || /\blast\b/.test(clean(text)))) || (has("RUNOUT") && ids) || (has("LAST_LONG") && ids)) pick("daysLeft");
   else if (ids && has("ORDER") && has("FUTURE") && /(^| )(people|customers|they|log|grahak)( |$)/.test(clean(text))) pick("forecastItem", { days: next?.next ?? count ?? 7 });
-  else if (has("ORDER")) pick("reorder");
+  else if (has("ORDER")) pick("reorder", advice && { aim: "profit" });
   else if (unsold || (has("CHALTA") && has("NOT")) || (sale && has("ATALL") && has("NOT"))) pick("dead");
   else if (has("SLOW") && (sale || !has("STOCK"))) pick("slow", { basis: has("PROFIT") ? "profit" : has("MONEY") ? "money" : "units" });
   else if (has("PROFIT") && has("FAST")) pick("top", { basis: "profit" });
@@ -292,6 +333,7 @@ export function understand(text, { view, now, clock, last = null }) {
   else if (has("CREDIT")) pick("creditGiven");
   else if (has("CASH", "UPI", "COLLECT", "PAID") && !(sale && !has("CASH", "UPI"))) pick("collections", way && { way });
   else if (!ids && !group && has("OUT", "LOW") && !sale) pick("shelf", has("OUT") && has("LOW") ? {} : { part: has("OUT") ? "out" : "low" });
+  else if (listed) pick("soldList");
   else if (sale || (future && (ids || group))) {
     if (future && has("SOFAR")) ask.actual = true;
     else if (future && !(has("PAST") && !next && !has("FSALE"))) pick(ids || group ? "forecastItem" : next ? "forecastShop" : main === "today" || !main ? (count ? "forecastShop" : "forecastToday") : "forecastShop", { days: next?.next ?? count ?? (main === "today" ? 1 : main === "thisMonth" ? 30 : 7) });
@@ -327,11 +369,13 @@ export function understand(text, { view, now, clock, last = null }) {
   if (/(^| )(without|bina|बिना)( |$)/.test(said) && !["dead", "shelf", "stockouts"].includes(q.metric)) strange.push(/(without|bina|बिना)/.exec(said)[0]);
   // "not sold in a month" means the last 30 days, not since the first of the month.
   if (["dead", "stockouts"].includes(q.metric) && main && past.every((x) => x.weak)) main = main === "thisWeek" ? "last7" : "last30";
+  // Bills and purchases already happened, so "kal" can only be yesterday.
+  if (ask.kal && !main && ["bills", "bought", "buyers", "soldList"].includes(q.metric)) { const p = tokens.some((t) => t.tags.includes("PARSO")) ? addDays(dayOf(now, clock), -2) : null; main = p ? { from: p, to: p } : "yesterday"; ask.kal = false; }
   if (main && q.metric) q.period = main;
   if (count && q.metric && !next && !main && !["expiry", "forecastItem", "forecastShop", "reorder", "daysLeft"].includes(q.metric)) q.period = "last" + count;
   if (cmp && q.metric) q.compare = cmp;
 
-  const DATED = ["sales", "itemSales", "collections", "refunds", "creditGiven", "repaid", "profit", "top", "slow", "dead", "stockouts", "waste", "report"];
+  const DATED = ["soldList", "bills", "bought", "buyers", "sales", "itemSales", "collections", "refunds", "creditGiven", "repaid", "profit", "top", "slow", "dead", "stockouts", "waste", "report"];
   if (strange.length) return { kind: "ask", ask: "UNKNOWN_WORD", said: strange.join(" "), query: q.metric ? q : null };
   if (ask.kal && (DATED.includes(q.metric) || !q.metric) && !ask.earn) return { kind: "ask", ask: "KAL", query: q.metric ? q : null };
   if (ask.dates && !cmp && (q.metric || last)) return { kind: "ask", ask: "WHICH_DATE", periods: ask.dates, query: q.metric ? q : { ...last } };
@@ -351,8 +395,8 @@ export function understand(text, { view, now, clock, last = null }) {
   const single = ["itemSales", "stock", "forecastItem", "reorderWhy", "daysLeft", "reorder"];
   if (q.metric === "sales" && q.products) q.metric = "itemSales";
   if (q.products?.length > 1 && (single.includes(q.metric) || DATED.includes(q.metric)) && !(small && !goods.mentions)) return { kind: "ask", ask: "WHICH_ONE", products: q.products, query: q };
-  if (DATED.includes(q.metric) && !q.period && tokens.length <= 4 && last?.period && !has("SOFAR") && q.metric !== "report") q.period = last.period; // "only cash?", "and profit?"
-  if (DATED.includes(q.metric) && !q.period) q.period = q.metric === "report" ? (q.report === "month" ? "thisMonth" : "thisWeek") : ["top", "slow", "dead", "stockouts"].includes(q.metric) ? "last30" : q.metric === "waste" ? "thisMonth" : "today";
+  if (DATED.includes(q.metric) && !q.period && tokens.length <= 4 && last?.period && !has("SOFAR") && q.metric !== "report" && (!["bought", "buyers"].includes(q.metric) || ["bought", "buyers"].includes(last.metric))) q.period = last.period; // "only cash?", "and profit?"
+  if (DATED.includes(q.metric) && !q.period && !["bought", "buyers"].includes(q.metric) && !(q.metric === "repaid" && q.customerId)) q.period = q.metric === "report" ? (q.report === "month" ? "thisMonth" : "thisWeek") : ["top", "slow", "dead", "stockouts"].includes(q.metric) ? "last30" : q.metric === "waste" ? "thisMonth" : "today";
   if (q.metric === "report") q.report = /Month/.test(q.period) ? "month" : "week";
   const p = q.period && rangeOf(q.period, now, clock);
   if (p && p.from > dayOf(now, clock)) return { kind: "ask", ask: "BAD_DATE", said: p.from };

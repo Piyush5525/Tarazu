@@ -4,6 +4,7 @@
 //   node tools/start-labs.mjs A1            verify, then serve the reports
 //   node tools/start-labs.mjs T1 A1         both
 //   node tools/start-labs.mjs T1.1 A1.1   the versions of 27 December 2026
+//   node tools/start-labs.mjs T1.2          Tara of 28 December 2026
 //   node tools/start-labs.mjs --check T1 A1 verify only, no server
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -18,6 +19,7 @@ const LABS = {
   A1: { snapshot: FIRST, port: 4192, folder: ".labs/a1", microphone: "()" },
   "T1.1": { snapshot: SECOND, port: 4193, folder: ".labs/t1", microphone: "(self)" },
   "A1.1": { snapshot: SECOND, port: 4194, folder: ".labs/a1", microphone: "()" },
+  "T1.2": { snapshot: "a6bc567736ec8ecd18aef92ebff462e87a73b9785a19db55b51aa8559f4172a4", port: 4201, folder: ".labs/t1", microphone: "(self)" },
 };
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".txt": "text/plain; charset=utf-8", ".css": "text/css" };
 const home = process.env.TARAZU_VERSIONS ?? "E:/Tarazu-versions";

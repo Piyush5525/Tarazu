@@ -88,6 +88,34 @@ export function figures(view, range, only = null) {
 }
 export const sum = (list, key) => list.reduce((s, x) => s + x[key], 0);
 
+/** What named customers bought, returns taken off. Most bills carry no name, so the
+ *  number of those goes along: a name that is not on the bill cannot be counted. */
+export function purchases(view, range, only = null) {
+  if (!view.viewer.can.balances || !view.viewer.can.sales) return null;
+  const facts = bookOf(view).facts, buyer = new Map(facts.filter((f) => f.type === "sale" && f.customerId).map((f) => [f.id, f.customerId])), people = new Map();
+  const person = (id) => { let x = people.get(id); if (!x) people.set(id, (x = { customerId: id, bills: 0, netPaise: 0, items: new Map() })); return x; };
+  let unnamed = 0;
+  for (const f of facts) {
+    if (!["sale", "return"].includes(f.type) || !inside(f, range)) continue;
+    const lines = only ? f.lines.filter((l) => only.has(l.productId)) : f.lines, who = f.type === "sale" ? f.customerId : buyer.get(f.saleId);
+    if (!lines.length) continue;
+    if (!who) { if (f.type === "sale") unnamed++; continue; }
+    const p = person(who), sign = f.type === "sale" ? 1 : -1;
+    if (sign > 0) p.bills++;
+    for (const l of lines) {
+      const paise = sign * (l.amountPaise - (sign > 0 ? l.discountPaise ?? 0 : 0)), x = p.items.get(l.productId) ?? { productId: l.productId, sold: 0, returned: 0, netPaise: 0 };
+      if (sign > 0) x.sold += l.qty; else x.returned += l.qty;
+      x.netPaise += paise; p.netPaise += paise; p.items.set(l.productId, x);
+    }
+  }
+  return { unnamed, people: [...people.values()].map((p) => ({ ...p, items: [...p.items.values()] })).sort((a, b) => b.netPaise - a.netPaise || (a.customerId < b.customerId ? -1 : 1)) };
+}
+/** What one customer paid back. */
+export function repaidBy(view, range, customerId) {
+  const rows = view.viewer.can.balances && view.viewer.can.money ? bookOf(view).facts.filter((f) => f.type === "repayment" && f.customerId === customerId && inside(f, range)) : [];
+  return { paise: sum(rows, "paise"), rows: rows.map((f) => ({ day: f.day, paise: f.paise })) };
+}
+
 /** What customers owe now. An advance is not subtracted from what others owe. */
 export function outstanding(view) {
   if (!view.viewer.can.balances) return null;

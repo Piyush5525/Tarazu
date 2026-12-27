@@ -1,6 +1,8 @@
 # Tarazu · Vision baseline
 
-**Current checkpoint: V3.2, camera reading that can refuse a second barcode. Only short phone tests done.** V2 ready for teammate integration review; its physical validation is incomplete too. This is a local experiment for Piyush’s side of the new project. No billing, cloud, uploads, model training or inventory changes. The page opens in the plain V1 barcode check, where a match only means the digits agree. The separate **Product lookup (V2 test)** switch uses practice shops and a public product list that can suggest names. A person confirms every product.
+**Continuing this project? Start with [the prompt to continue](docs/CONTINUE_PROMPT.md).**
+
+**Current checkpoint: scanner V3.2, label reader V5.7, Tara T1.2, reports A1.1. Only short phone tests done.** V2 ready for teammate integration review; its physical validation is incomplete too. This is a local experiment for Piyush’s side of the new project. No billing, cloud, uploads, model training or inventory changes. The page opens in the plain V1 barcode check, where a match only means the digits agree. The separate **Product lookup (V2 test)** switch uses practice shops and a public product list that can suggest names. A person confirms every product.
 
 V2: [architecture](docs/V2_ARCHITECTURE.md) · [how a product is identified](docs/V2_PRODUCT_IDENTIFICATION.md) · [link safety](docs/V2_MAPPING_SAFETY.md) · [product list audit](docs/V2_CATALOGUE_AUDIT.md) · [test results](docs/V2_TEST_RESULTS.md) · [phone test](docs/V2_MANUAL_TESTING.md) · [hand-off for the app](docs/HANDOFF.md)
 

@@ -18,7 +18,7 @@ Each version runs from its own folder outside Git (`E:\Tarazu-versions`), on its
 | V5.4, [reads dotted print, guards the MRP](EXPERIMENTS.md). Not committed, 4 known packs on the iQOO | snapshot `17e01d326ce990cf6a97a881308ab3fa5c43730e823ad0c0048a24768f12378a` | http://127.0.0.1:4197/ | `node tools/start-version.mjs V5.4` |
 | V5.5, [same reading as V5.4, less work](EXPERIMENTS.md). Not committed, 2 known packs on the iQOO | snapshot `091627ec3912098ad895ab9d339aee4e5b321c0df8d7f1ee1d4a340b720add3d` | http://127.0.0.1:4198/ | `node tools/start-version.mjs V5.5` |
 | V5.6, [lists values without a heading, a person says what they are](EXPERIMENTS.md). Not committed, 2 known packs on the realme | snapshot `7ff8ebd90dd533fe8e08d8eeea00ae0a96f561ac00d8ed0d856c2b3852daceab` | http://127.0.0.1:4199/ | `node tools/start-version.mjs V5.6` |
-| V5.7, [matches a cut-off column, warns about the ₹ sign](EXPERIMENTS.md). Not committed, not phone tested | snapshot `0d4b5cc177feeabc5712da319721ff0b94def965d108bae263adf9f1bac3f0af` | http://127.0.0.1:4200/ | `node tools/start-version.mjs V5.7` |
+| V5.7, [matches a cut-off column, warns about the ₹ sign](EXPERIMENTS.md). 1 known pack on the realme | snapshot `0d4b5cc177feeabc5712da319721ff0b94def965d108bae263adf9f1bac3f0af` | http://127.0.0.1:4200/ | `node tools/start-version.mjs V5.7` |
 | V6, hand-off trial with a practice ledger | in the working checkout and in the V5 snapshot | none, it is tests | none |
 
 - V3, V3.1 and V3.2 now have commits too. The start command still uses the kept snapshots, because those are the builds that were tested on the phones.

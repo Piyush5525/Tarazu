@@ -1,7 +1,7 @@
 // Tara: a read-only shop assistant. She can look; there is no way to write from
 // here, not even behind a confirmation. Every number is computed in shop/ and
 // forecast/, never by a language model.
-import { bookOf, dataState, expiring, figures, outstanding, stockOf, sum, waste } from "../shop/figures.js";
+import { bookOf, dataState, expiring, figures, outstanding, purchases, repaidBy, stockOf, sum, waste } from "../shop/figures.js";
 import { emptyDays, movers, shelf, unsold } from "../shop/reports.js";
 import { addDays, daysBetween } from "../shop/time.js";
 import { Outlook } from "../forecast/outlook.js";
@@ -9,7 +9,7 @@ import { speaker } from "./say.js";
 import { checkQuery, languageOf, rangeOf, understand } from "./understand.js";
 
 export const MEMORY_MS = 5 * 60000;
-const NEEDS = { collections: ["money"], refunds: ["money"], repaid: ["money", "balances"], creditGiven: ["balances"], outstanding: ["balances"], profit: ["costs", "profit"], stock: ["inventory"], shelf: ["inventory"], expiry: ["inventory"], waste: ["inventory"], reorder: ["inventory", "sales"], reorderWhy: ["inventory", "sales"], daysLeft: ["inventory", "sales"], runout: ["inventory", "sales"], dead: ["inventory", "sales"], stockouts: ["inventory", "sales"], slow: ["inventory", "sales"] };
+const NEEDS = { bought: ["sales", "balances"], buyers: ["sales", "balances"], collections: ["money"], refunds: ["money"], repaid: ["money", "balances"], creditGiven: ["balances"], outstanding: ["balances"], profit: ["costs", "profit"], stock: ["inventory"], shelf: ["inventory"], expiry: ["inventory"], waste: ["inventory"], reorder: ["inventory", "sales"], reorderWhy: ["inventory", "sales"], daysLeft: ["inventory", "sales"], runout: ["inventory", "sales"], dead: ["inventory", "sales"], stockouts: ["inventory", "sales"], slow: ["inventory", "sales"] };
 
 /** A checked question in, an answer with its figures out. */
 export function answer(view, outlook, q, lang, { tomorrow = false } = {}) {
@@ -21,12 +21,16 @@ export function answer(view, outlook, q, lang, { tomorrow = false } = {}) {
   const ids = q.products ?? (q.group ? view.products.filter((p) => p.category === q.group).map((p) => p.id) : null), only = ids && new Set(ids);
   if (ids && !ids.length) return { ...out, kind: "unknown", text: s.t("WHICH_PRODUCT") };
   const label = !ids ? null : ids.length === 1 ? name(ids[0]) : q.group ? s.group(q.group) : ids.map(name).join(" + ");
-  const usual = ["dead", "stockouts"].includes(q.metric) ? "last30" : null, range = q.period || usual ? rangeOf(q.period ?? usual, now, clock) : null, time = s.time(now, zone);
+  const person = (id) => view.dues.find((d) => d.customerId === id), who = [...(q.customers ?? []), ...(q.customerId ? [q.customerId] : [])];
+  if (who.some((id) => !person(id)) || (q.metric === "bought" && !q.customerId)) return { ...out, kind: "unknown", text: s.t("NOT_UNDERSTOOD") };
+  // Without dates, a question about a customer covers everything written down; the answer names the dates.
+  const everything = { from: book.first ?? book.today, to: book.today, until: now }, all = !q.period && (["bought", "buyers"].includes(q.metric) || (q.metric === "repaid" && q.customerId));
+  const usual = ["dead", "stockouts"].includes(q.metric) ? "last30" : null, range = all ? everything : q.period || usual ? rangeOf(q.period ?? usual, now, clock) : null, time = s.time(now, zone);
   const when = (r) => { const one = r.from === r.to; if (one && r.to === book.today && r.until) return s.t("today", { t: time, a: s.day(r.to) }); if (one && r.to === addDays(book.today, -1)) return s.t("yesterday", { a: s.day(r.to) }); if (one) return s.t("onday", { a: s.day(r.from) }); return r.until && r.to === book.today ? s.t("spanSoFar", { a: s.day(r.from), b: s.day(r.to), t: time }) : s.t("span", { a: s.day(r.from), b: s.day(r.to) }); };
   const mid = (text) => (lang === "en" ? text.charAt(0).toLowerCase() + text.slice(1) : text), W = range && mid(when(range));
   const fewer = (list, n = 6) => list.length > n ? [...list.slice(0, n), s.t("more", { n: list.length - n })].join(", ") : list.join(", ");
   const compare = (get, given) => {
-    const c = q.compare === true || !q.compare ? range.compare : rangeOf(q.compare, now, clock);
+    const c = q.compare === true || !q.compare ? range.compare ?? range : rangeOf(q.compare, now, clock);
     // Two running periods: cut the other one at the same point, so like meets like.
     const r = q.compare && q.compare !== true && range.until && daysBetween(c.from, c.to) >= daysBetween(range.from, range.to) && range.compare.from === c.from ? range.compare : c;
     const v = get(r), then = r.until && r.to !== book.today ? (r.from === r.to ? s.t("cutday", { a: s.day(r.from) }) : s.t("cutoff", { a: s.day(r.from), b: s.day(r.to) })) : mid(when(r)), pct = v > 0 ? Math.round((Math.abs(given - v) * 100) / v) + "%" : null;
@@ -40,6 +44,44 @@ export function answer(view, outlook, q, lang, { tomorrow = false } = {}) {
   if (f?.profit && q.metric === "profit") Object.assign(out.figures, { profit: f.profit.grossProfitPaise, unknownNet: f.profit.unknownNetPaise });
 
   switch (q.metric) {
+    case "soldList": {
+      const list = f.items.filter((x) => x.sold > 0).sort((a, b) => b.netPaise - a.netPaise);
+      out.figures.products = list.map((x) => x.productId);
+      if (!list.length) { out.text = s.t("salesNone", { when: W }); break; }
+      out.text = s.t("soldList", { when: W, n: list.length });
+      out.lines.push(...list.slice(0, 12).map((x) => `${name(x.productId)}: ${s.qty(x.sold - x.returned, P(x.productId))}, ${s.money(x.netPaise)}${x.returned ? ` (${s.t("soldBack", { q: s.qty(x.returned, P(x.productId)) })})` : ""}`));
+      if (list.length > 12) out.lines.push(s.t("more", { n: list.length - 12 }));
+      out.lines.push(s.t("allTotal", { v: s.money(f.netPaise) }));
+      break;
+    }
+    case "bills":
+      out.figures = { bills: f.bills };
+      out.text = (ids ? label + ": " : "") + s.t("bills", { when: W, n: s.n(f.bills) });
+      if (q.compare) { const r = q.compare === true ? range.compare : rangeOf(q.compare, now, clock), n = figures(view, r, only).bills; out.compare = { range: r, bills: n }; out.lines.push(s.t("compareNone", { then: mid(when(r)), v: s.t("billsN", { n: s.n(n) }) })); }
+      out.lines.push(s.t("billsNote"));
+      break;
+    case "bought": {
+      const all = purchases(view, range, only), x = all.people.find((p) => p.customerId === q.customerId), one = person(q.customerId).name, last = book.facts.findLast((x) => x.type === "sale" && x.customerId === q.customerId && (!only || x.lines.some((l) => only.has(l.productId))));
+      out.figures = { net: x?.netPaise ?? 0, units: Object.fromEntries((x?.items ?? []).map((i) => [i.productId, i.sold - i.returned])) };
+      out.text = (ids ? label + ": " : "") + (x ? s.t("bought", { name: one, when: W, v: s.money(x.netPaise) }) : s.t("boughtNone", { name: one, when: W }));
+      if (x) { const l = [...x.items].sort((a, b) => b.netPaise - a.netPaise); out.lines.push(...l.slice(0, 8).map((i) => `${name(i.productId)}: ${s.qty(i.sold - i.returned, P(i.productId))}, ${s.money(i.netPaise)}${i.returned ? ` (${s.t("soldBack", { q: s.qty(i.returned, P(i.productId)) })})` : ""}`)); if (l.length > 8) out.lines.push(s.t("more", { n: l.length - 8 })); }
+      if (last) out.lines.push(s.t("lastBought", { a: s.day(last.day) }));
+      if (q.compare && q.period) compare((r) => purchases(view, r, only).people.find((p) => p.customerId === q.customerId)?.netPaise ?? 0, x?.netPaise ?? 0);
+      out.lines.push(s.t("namedOnly", { n: s.n(all.unnamed) }));
+      break;
+    }
+    case "buyers": {
+      const all = purchases(view, range, only), get = (id) => all.people.find((p) => p.customerId === id) ?? { customerId: id, netPaise: 0, bills: 0 }, list = (q.customers ? q.customers.map(get).sort((a, b) => b.netPaise - a.netPaise) : all.people).filter((p) => person(p.customerId)), best = list.filter((p) => p.netPaise === list[0].netPaise);
+      out.figures = { buyers: Object.fromEntries(list.map((p) => [p.customerId, p.netPaise])) };
+      if (!list.some((p) => p.netPaise > 0)) out.text = s.t("buyersNone", { when: W });
+      else {
+        out.text = s.t(best.length > 1 ? "buyersSame" : list.length === 2 && q.customers ? "buyersMore" : "buyersTop", { when: W, name: fewer(best.map((p) => person(p.customerId).name), 4), v: s.money(best[0].netPaise) });
+        out.lines.push(...list.slice(0, 6).map((p, i) => `${i + 1}. ${person(p.customerId).name}: ${s.money(p.netPaise)} (${s.t("billsN", { n: p.bills })})`)); if (list.length > 6) out.lines.push(s.t("more", { n: list.length - 6 }));
+      }
+      if (ids) out.text = label + ": " + out.text;
+      out.lines.push(s.t("namedOnly", { n: s.n(all.unnamed) }));
+      break;
+    }
     case "sales":
       out.text = !f.bills && !f.returnCount ? s.t("salesNone", { when: W }) : !f.bills ? s.t("onlyReturns", { when: W, returns: s.money(f.returnsPaise) }) : s.t("sales", { when: W, net: s.money(f.netPaise) });
       if (f.bills) out.lines.push(s.t("gross", { v: s.money(f.grossPaise), bills: s.n(f.bills) }));
@@ -74,11 +116,12 @@ export function answer(view, outlook, q, lang, { tomorrow = false } = {}) {
       break;
     }
     case "creditGiven": out.figures.credit = f.creditSalesPaise; out.text = s.t("creditGiven", { when: W, v: s.money(f.creditSalesPaise) }); if (q.compare) compare((r) => figures(view, r).creditSalesPaise, f.creditSalesPaise); break;
-    case "repaid": out.figures.repaid = f.repaidPaise; out.text = s.t("repaid", { when: W, v: s.money(f.repaidPaise), cash: s.money(f.repaidCashPaise), upi: s.money(f.repaidUpiPaise) }); if (q.compare) compare((r) => figures(view, r).repaidPaise, f.repaidPaise); break;
+    case "repaid": if (q.customerId) { const r = repaidBy(view, range, q.customerId); out.figures = { repaid: r.paise }; out.text = s.t("repaidBy", { name: person(q.customerId).name, when: W, v: s.money(r.paise) }); out.lines.push(...r.rows.slice(-5).map((x) => `${s.day(x.day)}: ${s.money(x.paise)}`)); if (q.compare && q.period) compare((x) => repaidBy(view, x, q.customerId).paise, r.paise); break; } out.figures.repaid = f.repaidPaise; out.text = s.t("repaid", { when: W, v: s.money(f.repaidPaise), cash: s.money(f.repaidCashPaise), upi: s.money(f.repaidUpiPaise) }); if (q.compare) compare((r) => figures(view, r).repaidPaise, f.repaidPaise); break;
     case "outstanding": {
       const o = outstanding(view), one = q.customerId && view.dues.find((d) => d.customerId === q.customerId);
       out.figures = { outstanding: one ? one.paise : o.totalPaise };
-      if (one) out.text = s.t("owes", { name: one.name, v: s.money(Math.max(0, one.paise)) });
+      if (q.customers) { const l = q.customers.map(person).sort((a, b) => b.paise - a.paise); out.figures = { outstanding: Object.fromEntries(l.map((d) => [d.customerId, d.paise])) }; out.text = l.map((d) => s.t("owes", { name: d.name, v: s.money(Math.max(0, d.paise)) })).join(" "); }
+      else if (one) out.text = s.t("owes", { name: one.name, v: s.money(Math.max(0, one.paise)) });
       else { out.text = s.t("outstanding", { v: s.money(o.totalPaise), n: o.customers }); out.lines.push(...o.list.slice(0, 5).map((d) => `${d.name}: ${s.money(d.paise)}`)); }
       break;
     }
@@ -208,6 +251,7 @@ export function answer(view, outlook, q, lang, { tomorrow = false } = {}) {
         if (o.list.length > 8 && q.metric === "reorder") out.lines.push(s.t("more", { n: o.list.length - 8 }));
         if (o.unknown.length) out.lines.push(s.t("notCounted", { items: fewer(o.unknown.map((x) => name(x.productId)), 4) }));
       }
+      if (q.aim === "profit") out.text = s.t("noPromise") + " " + out.text;
       out.lines.push(s.t("noOrder"));
       break;
     }
@@ -292,7 +336,7 @@ export class Tara {
   outlook(view) { if (!this.#views.has(view)) this.#views.set(view, new Outlook(view, this.model)); return this.#views.get(view); }
   #options(u, view, s) {
     const o = (label, query, more) => ({ label, query, lang: s.lang, ...more }), name = (id) => bookOf(view).products.get(id).name, per = (p) => ({ v: 1, metric: "sales", ...u.query, period: p }), v = view.viewer.can;
-    const full = (q) => { const x = { ...q }; if (["sales", "itemSales", "collections", "refunds", "creditGiven", "repaid", "profit"].includes(x.metric)) x.period ??= "today"; if (["top", "slow", "stockouts"].includes(x.metric)) x.period ??= "last30"; if (x.metric === "waste") x.period ??= "thisMonth"; if (x.metric === "report") x.period ??= x.report === "month" ? "thisMonth" : "thisWeek"; if (!["forecastItem", "forecastShop", "expiry"].includes(x.metric)) delete x.days; for (const k in x) if (x[k] == null) delete x[k]; return x; };
+    const full = (q) => { const x = { ...q }; if (["soldList", "bills", "sales", "itemSales", "collections", "refunds", "creditGiven", "repaid", "profit"].includes(x.metric)) x.period ??= "today"; if (["top", "slow", "stockouts"].includes(x.metric)) x.period ??= "last30"; if (x.metric === "waste") x.period ??= "thisMonth"; if (x.metric === "report") x.period ??= x.report === "month" ? "thisMonth" : "thisWeek"; if (!["forecastItem", "forecastShop", "expiry"].includes(x.metric)) delete x.days; for (const k in x) if (x[k] == null) delete x[k]; return x; };
     switch (u.ask) {
       case "WHICH_ONE": case "NO_SUCH_SIZE": { const q = u.query ?? { v: 1, metric: "stock" }, list = u.products.slice(0, 6).map((id) => o(name(id), full({ ...q, products: [id] }))); if (u.ask === "WHICH_ONE" && u.products.length <= 6) list.push(o(s.t("ALL"), full({ ...q, products: u.products }))); return list; }
       // One tap goes on without the odd word. The answer names what it covers.

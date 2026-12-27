@@ -121,7 +121,8 @@ Not part of the scanner, not in the lab page and not in the hand-off format. Not
 - A listed price without a ₹ sign has a warning. If one reading has `125.00` and others `3125.00`, both are listed.
 - Pieces of dates and the price per ml are no longer listed.
 
-- No product new to the reader has been tested since V5.3. V5.7 is not tested on a phone. `node --test test/label-reader.test.mjs` and `node tools/check-label-reader.mjs` use made-up labels.
+- **V5.7 on the realme**, one pack it already knew (Lay's): 4 of 4 printed fields correct in 6.9 seconds. None of the new rules was needed for it.
+- No product new to the reader has been tested since V5.3. `node --test test/label-reader.test.mjs` and `node tools/check-label-reader.mjs` use made-up labels.
 
 ## V6: hand-off trial
 
