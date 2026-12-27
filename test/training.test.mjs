@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { unzipSync, strFromU8 } from "fflate";
-import { trainingZip, maxPhotos, maxBytes } from "../src/training.js";
+import { trainingZip, maxPhotos, maxBytes } from "../frontend/scanner/training.js";
 const png = readFileSync(".lab/sample.png");
 const image = new Blob([png], { type: "image/png" });
 function sample(attempt, expected, digits, result) {

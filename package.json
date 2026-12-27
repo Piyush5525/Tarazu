@@ -11,6 +11,10 @@
     "test": "node tools/build.mjs && node --test test/*.test.mjs",
     "check:browser": "node tools/check-v2-browser.mjs",
     "check:frames": "node tools/check-v3-frames.mjs",
+    "build:labs": "node tools/build-labs.mjs",
+    "check:labs": "node tools/build-labs.mjs && node tools/check-labs-browser.mjs",
+    "check:adapter": "node tools/check-adapter.mjs",
+    "train:a1": "python backend/training/run.py",
     "start": "node tools/serve.mjs"
   },
   "dependencies": {

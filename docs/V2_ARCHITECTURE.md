@@ -14,14 +14,14 @@ flowchart LR
 
 | File | Job |
 | --- | --- |
-| [normalize.js](../src/v2/normalize.js) | One reading to one identity. Uses the pinned V1 validators. |
-| [mappings.js](../src/v2/mappings.js) | What a list of link events means: active, removed or conflict. |
-| [store.js](../src/v2/store.js) | Memory and IndexedDB storage with the same methods. Replaceable. |
-| [catalogue.js](../src/v2/catalogue.js) | Public list: checked on load, exact lookup. |
-| [decide.js](../src/v2/decide.js) | Evidence to one of seven outcomes. No storage, no clock. |
-| [session.js](../src/v2/session.js) | One scan at a time: use, link, correct, cancel. Refuses late answers. |
-| [contract.js](../src/v2/contract.js) | The hand-off object and its runtime check. |
-| [panel.js](../src/v2/panel.js), [speed.js](../src/v2/speed.js) | Developer lab only. Loaded when the switch is turned on. |
+| [normalize.js](../backend/products/normalize.js) | One reading to one identity. Uses the pinned V1 validators. |
+| [mappings.js](../backend/products/mappings.js) | What a list of link events means: active, removed or conflict. |
+| [store.js](../backend/products/store.js) | Memory and IndexedDB storage with the same methods. Replaceable. |
+| [catalogue.js](../backend/products/catalogue.js) | Public list: checked on load, exact lookup. |
+| [decide.js](../backend/products/decide.js) | Evidence to one of seven outcomes. No storage, no clock. |
+| [session.js](../backend/products/session.js) | One scan at a time: use, link, correct, cancel. Refuses late answers. |
+| [contract.js](../backend/products/contract.js) | The hand-off object and its runtime check. |
+| [panel.js](../frontend/scanner/product-panel.js), [speed.js](../backend/products/speed.js) | Developer lab only. Loaded when the switch is turned on. |
 
 ## Offline storage
 

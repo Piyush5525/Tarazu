@@ -2,7 +2,7 @@
 
 For the person building the app screens, ledger, billing, import and sync. It describes what the scanner gives you, what you must do with it, and what we need from you. Status: **V2 ready for teammate integration review. Physical validation is incomplete.** The three questions at the end are open. See the [test results](V2_TEST_RESULTS.md).
 
-The scanner side never changes stock, sales, money or your ledger. Types: [contract.d.ts](../src/v2/contract.d.ts). Runtime check: `validateCandidate(candidate)` in [contract.js](../src/v2/contract.js) returns a list of problems, empty when fine.
+The scanner side never changes stock, sales, money or your ledger. Types: [contract.d.ts](../backend/products/contract.d.ts). Runtime check: `validateCandidate(candidate)` in [contract.js](../backend/products/contract.js) returns a list of problems, empty when fine.
 
 ## The flow
 
@@ -384,7 +384,7 @@ More than one barcode in the attempt. Ask for one packet.
 
 ## Storage and sync: what we need from your ledger
 
-Give `ScanSession` a `store` with these methods. [store.js](../src/v2/store.js) has a working memory and IndexedDB version.
+Give `ScanSession` a `store` with these methods. [store.js](../backend/products/store.js) has a working memory and IndexedDB version.
 
 | Method | Must do |
 | --- | --- |

@@ -8,7 +8,7 @@ With two packets in view, the reader often reads only one of the two barcodes. T
 
 ## The change
 
-When a code is read, [stripes.js](../src/stripes.js) looks for other places in the same picture that look like a barcode: many dark and light changes, all in one direction. If there is one, nothing is chosen, and the page says "A second barcode seems to be in view. Show one packet." The rule can only refuse. It never helps to accept a code. Otherwise this way reads exactly like Baseline.
+When a code is read, [stripes.js](../backend/scanner/stripes.js) looks for other places in the same picture that look like a barcode: many dark and light changes, all in one direction. If there is one, nothing is chosen, and the page says "A second barcode seems to be in view. Show one packet." The rule can only refuse. It never helps to accept a code. Otherwise this way reads exactly like Baseline.
 
 ## Results on the laptop
 
@@ -66,6 +66,22 @@ The laptop does not show the false refusals of the phone, so **whether V3.2 has 
 | Two packets, 10 scans: one was chosen | not tested | not tested | **0** |
 
 No wrong digits. Of the 10 scans with two packets, 8 were refused because of the second barcode and 2 read nothing. In one of those 2 the photo does not show both whole barcodes; one other scan has no photo. The realme gave no false refusals with V3.1 either, so **this does not show that V3.2 has fewer of them**. That needs the iQOO, where they happened. That test, 20 Monster scans, is put off until the phone is available.
+
+## V3.3: V3 reading with the rule of V3.2
+
+On the laptop, not committed:
+
+| | V3 test | V3.2 test | V3.3 test |
+| --- | --- | --- | --- |
+| Earlier photos of one packet, 43: right | 16 | 12 | 16 |
+| New Monster photos, 30: right | 25 | 23 | 22 |
+| Photos of two packets, 44: one was chosen | 20 | 1 | 1 |
+| Generated, one packet, 152: right | 106 | 96 | 106 |
+| Generated, wrong digits (packet swapped at the tap) | 1 | 1 | 0 |
+
+On the realme, 27 December 2026, Red Bull and Tedhe Medhe, 10 scans each: V3.2 9 right and 1 refused, V3.3 7 right, 1 refused and 2 without a code. No wrong digits. 10 more Red Bull scans with V3.2 and photos: 7 right, 3 without a code because of blur, 0 refused. So **the gain on the laptop did not show on the phone**, and V3.2 stays the version to go on with. The sample is small.
+
+In 2 of the Monster photos both take the can's own print for a second barcode. A second look cannot help when the print looks the same in every picture.
 
 **Tried and dropped:** asking that a place looks the same along the bars. It stopped the varied Monster pictures from being refused, but found only 15 instead of 22 of 23 second barcodes, mostly missing curved cans. Ignoring small pieces next to the code that was read changed nothing.
 

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<link rel="icon" href="data:,">
+<style>__CSS__</style>
+</head>
+<body data-start="__START__">
+<header>
+  <h1 id="title">Tara</h1>
+  <p class="practice" id="practice"></p>
+  <div class="settings">
+    <label><span data-l="shop"></span><select id="shop"></select></label>
+    <label><span data-l="person"></span><select id="role"><option value="owner" data-l="owner"></option><option value="helper" data-l="helper"></option></select></label>
+    <label><span data-l="language"></span><select id="lang"><option value="auto" data-l="auto"></option><option value="en">English</option><option value="hi">हिन्दी</option><option value="hg">Hinglish</option><option value="bn">বাংলা</option></select></label>
+  </div>
+  <nav><button id="t-tara" data-l="tabTara"></button><button id="t-report" data-l="tabReport"></button><button id="t-order" data-l="tabOrder"></button></nav>
+</header>
+<main>
+  <section id="s-tara" hidden>
+    <div id="mytest"></div>
+    <div id="chat" aria-live="polite"></div>
+    <form id="form">
+      <div id="voice" hidden role="status"></div>
+      <textarea id="text" rows="2" maxlength="400" autocomplete="off"></textarea>
+      <div class="row"><button type="button" id="mic" class="plain"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12Z"/></svg> <span data-l="speak"></span></button><button id="ask" class="main" data-l="ask"></button></div>
+    </form>
+    <button id="clear" class="link" data-l="clear"></button>
+    <details id="ready"><summary data-l="voiceHere"></summary><div id="readylist"></div></details>
+  </section>
+  <section id="s-report" hidden>
+    <div class="row pick"><button id="r-week" data-l="week"></button><button id="r-month" data-l="month"></button><span></span><button id="r-this" data-l="this"></button><button id="r-last" data-l="last"></button></div>
+    <div id="report"></div>
+    <div class="row" id="out" hidden><button id="print" class="plain" data-l="print"></button><button id="save" class="plain" data-l="save"></button></div>
+  </section>
+  <section id="s-order" hidden><div id="order"></div></section>
+</main>
+<footer id="foot"></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

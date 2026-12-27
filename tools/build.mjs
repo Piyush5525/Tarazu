@@ -28,9 +28,9 @@ const subset = {
 const reader = require.resolve("zxing-wasm/reader/zxing_reader.wasm");
 await copyFile(reader, ".lab/reader.wasm");
 for (const f of ["index.html", "sw.js"])
-  await copyFile("src/" + f, ".lab/" + f);
+  await copyFile("frontend/scanner/" + f, ".lab/" + f);
 await build({
-  entryPoints: ["src/lab.js"],
+  entryPoints: ["frontend/scanner/lab.js"],
   bundle: true,
   plugins: [subset],
   platform: "browser",
@@ -40,7 +40,7 @@ await build({
 });
 // The V2 lookup panel is its own file, loaded only when it is switched on.
 await build({
-  entryPoints: ["src/v2/panel.js"],
+  entryPoints: ["frontend/scanner/product-panel.js"],
   bundle: true,
   plugins: [subset],
   platform: "browser",
@@ -48,7 +48,7 @@ await build({
   outfile: ".lab/product.js",
 });
 await build({
-  entryPoints: ["src/v2/engine.js"],
+  entryPoints: ["backend/products/engine.js"],
   bundle: true,
   plugins: [subset],
   platform: "node",
@@ -59,7 +59,7 @@ const c3 = ".reference/Tarazu_ML/System_C/C3_Product_Catalogue/extracted/";
 await copyFile(c3 + "india_catalogue.json", ".lab/catalogue.json");
 await copyFile(c3 + "LICENSE_AND_SOURCE.txt", ".lab/catalogue-licence.txt");
 await build({
-  entryPoints: ["src/core.js"],
+  entryPoints: ["backend/scanner/core.js"],
   bundle: true,
   plugins: [subset],
   platform: "node",
@@ -67,7 +67,7 @@ await build({
   outfile: ".lab/core.mjs",
 });
 for (const f of ["frame", "contrast", "camera", "stripes"])
-  await copyFile(`src/${f}.js`, `.lab/${f}.mjs`);
+  await copyFile(`backend/scanner/${f}.js`, `.lab/${f}.mjs`);
 const wasmBinary = readFileSync(
   require.resolve("zxing-wasm/writer/zxing_writer.wasm"),
 );

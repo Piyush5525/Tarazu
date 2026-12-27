@@ -1,6 +1,7 @@
 # Pinned local references + generated lab
 .reference/
 .lab/
+.labs/
 node_modules/
 *.log
 .env*

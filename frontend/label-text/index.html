@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tarazu V5 • Label text experiment</title>
+  <style>
+    body { font: 17px/1.5 system-ui, sans-serif; margin: 0; background: #f4f1ea; color: #17312b; }
+    main { max-width: 640px; margin: auto; padding: 16px; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 150px; font: 16px/1.4 ui-monospace, monospace; padding: 10px; }
+    .field { background: #fff; border: 2px solid #99b4ac; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+    .unsure, .conflict { border-color: #b3261e; }
+    .value { font-weight: 700; font-size: 20px; }
+    small { display: block; color: #4b5f59; }
+    .note { background: #fff3d6; padding: 10px; border-radius: 8px; }
+  </style>
+  <main>
+    <h1>Label text · V5 experiment</h1>
+    <p class="note">
+      Type or paste what is printed on a label. This page has <b>no camera and no
+      text recognition</b>. It shows how printed text would be sorted for review.
+      Nothing is saved.
+    </p>
+    <label for="text">Label text</label>
+    <textarea id="text">
+MRP ₹10.00 (incl. of all taxes) USP ₹0.13/g
+Net Qty: 80 g
+PKD 03/2026 B.No. TM24A
+Best before 6 months from packaging</textarea>
+    <div id="out" aria-live="polite"></div>
+  </main>
+  <script type="module">
+    import { parseLabel, FIELDS } from "../../backend/labels/parse.js";
+    const NAMES = { name: "Product name", brand: "Brand", variant: "Variant", packSize: "Pack size", mrpPaise: "MRP", unitPrice: "Price per unit (not the MRP)", manufactured: "Made on", packedOn: "Packed on", bestBefore: "Best before", expiry: "Expiry / use by", shelfLife: "Keeps for", lot: "Batch or lot" };
+    const SAY = { read: "Read clearly. Still confirm it.", unsure: "Not certain. Choose or rescan.", conflict: "Different values are printed. Choose." };
+    const show = (f, v) => f === "mrpPaise" || f === "unitPrice" ? "₹" + (v / 100).toFixed(2) : v.date ? v.date + (v.precision === "month" ? " (month only)" : "") : v.count ? `${v.count} ${v.unit}${v.from ? " from " + NAMES[v.from].toLowerCase() : ""}` : v.size ? `${v.packs > 1 ? v.packs + " × " : ""}${v.size} ${v.unit}` : String(v);
+    const add = (parent, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
+    const render = () => {
+      const l = parseLabel(document.getElementById("text").value), out = document.getElementById("out"), missing = [];
+      out.replaceChildren();
+      for (const f of FIELDS) {
+        const x = l.fields[f];
+        if (x.state === "missing") { missing.push(NAMES[f] + (x.why.length ? " (printed elsewhere on the pack)" : "")); continue; }
+        const box = add(out, "div", "", "field " + x.state);
+        add(box, "small", NAMES[f]);
+        add(box, "div", x.state === "read" ? show(f, x.value) : x.options.map((o) => show(f, o)).join("  or  ") || "Cannot be read", "value");
+        add(box, "small", SAY[x.state] + " Printed: “" + x.raw + "”" + (x.why.length ? " · " + x.why.join(", ") : ""));
+      }
+      add(out, "p", "Not found: " + missing.join(", ") + ". Purchase cost and selling price are never taken from a label.");
+      for (const w of l.warnings) add(out, "p", w, "note");
+    };
+    document.getElementById("text").oninput = render;
+    render();
+  </script>
+</html>

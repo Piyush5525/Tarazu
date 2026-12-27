@@ -12,11 +12,11 @@ import {
   tiltOptions,
   compare,
   assess,
-} from "./core.js";
+} from "../../backend/scanner/core.js";
 import { trainingPanel } from "./training.js";
-import { frameClock, takeNewFrame } from "./frame.js";
-import { evenLight } from "./contrast.js";
-import { otherStripes, stripes, upright } from "./stripes.js";
+import { frameClock, takeNewFrame } from "../../backend/scanner/frame.js";
+import { evenLight } from "../../backend/scanner/contrast.js";
+import { otherStripes, stripes, upright } from "../../backend/scanner/stripes.js";
 import {
   SIZES,
   cameraFacts,
@@ -24,8 +24,8 @@ import {
   keepFocusing,
   setLight,
   setZoom,
-} from "./camera.js";
-export const BUILD = "V3.2-lab-1";
+} from "../../backend/scanner/camera.js";
+export const BUILD = "V3.3-lab-1";
 const el = (id) => document.getElementById(id);
 const video = document.querySelector("video"),
   canvas = document.createElement("canvas");

@@ -1,0 +1,4 @@
+# Python 3.12.10. The versions the kept model was made with.
+numpy==2.3.5
+scikit-learn==1.9.1
+psutil==7.2.2

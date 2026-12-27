@@ -9,10 +9,10 @@ import {
   receiveEvents,
   mappingView,
   validateCandidate,
-} from "./engine.js";
-export * from "./engine.js";
-export { speed, madeUpShop } from "./speed.js";
-import { speed } from "./speed.js";
+} from "../../backend/products/engine.js";
+export * from "../../backend/products/engine.js";
+export { speed, madeUpShop } from "../../backend/products/speed.js";
+import { speed } from "../../backend/products/speed.js";
 
 const SHOPS = ["practice-shop-A", "practice-shop-B"];
 // Practice items so a first test needs no typing. Not linked to any barcode.

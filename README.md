@@ -6,6 +6,26 @@ V2: [architecture](docs/V2_ARCHITECTURE.md) · [how a product is identified](doc
 
 V3: [test results](docs/V3_TEST_RESULTS.md) · [phone test](docs/V3_MANUAL_TESTING.md) · [V3.1 and V3.2](docs/V31_SECOND_BARCODE.md) · [kept versions and their addresses](docs/VERSION_LINKS.md)
 
+Prepared, not part of the scanner: [V4 photo tools](docs/V4_DATA_PLAN.md) · [V5 label text and V6 hand-off experiments](docs/EXPERIMENTS.md)
+
+## Folders
+
+| Folder | What is in it |
+| --- | --- |
+| [backend/](backend/) | All logic, no screens. There is no server or database yet; it runs in the browser and in the tests |
+| backend/scanner | Reads barcodes from camera frames |
+| backend/products | Finds the product for a barcode (V2) |
+| backend/labels | Reads and sorts label text: MRP, dates, batch (V5) |
+| backend/shop, forecast, tara | Shop figures and reports, estimates, Tara's answers |
+| backend/training | Training scripts for the estimates |
+| backend/handoff | Hand-off trial with a practice ledger (V6) |
+| [frontend/](frontend/) | The test pages: scanner, label-reader, label-text, shop |
+| [test/](test/) | Automatic tests |
+| [tools/](tools/) | Build, check and start scripts |
+| [docs/](docs/) | Notes, results and phone tests |
+
+Kept versions live outside this folder and still use the folder names of their time (`src`, `insight`, `experiments`).
+
 ## Open in a fresh IDE
 
 Clone **[Piyush5525/Tarazu](https://github.com/Piyush5525/Tarazu)** and open its root in Antigravity. If you already have a clone, check `git status` and `git remote -v` before a fast-forward pull. Don't clone inside an existing clone. Use Node.js 22 or 24 LTS, npm and Git. On Windows run these one line at a time in the integrated terminal.
@@ -46,4 +66,4 @@ If raw GitHub is unavailable and you have a separate, authorized Git clone of th
 
 The lab uses full camera frames, the linear formats of the old reader and the old acceptance logic, plus these rules: six scan lines must agree on a code, not two; one camera frame counts at most once; after two different codes in one attempt, nothing is selected any more. Before accepting a code it also rereads that frame turned 12 and 30 degrees each way, to look for a second one. A frame that reads nothing is tried once more at one of five angles in turn. The optional **V3 test** way of reading also evens out the light and accepts a number only if a second, different view shows it. It is a controlled baseline, not the complete old camera, shop catalogue or checkout. It cannot test cart duplication or MRP. The frame agreement test is separate from native camera performance.
 
-[System order and test gates](docs/SYSTEMS.md) · [Agent instructions](CLAUDE.md)
+[System order and test gates](docs/SYSTEMS.md) · [Tara and shop reports](docs/T1_A1_MORNING_REPORT.md) · [Agent instructions](CLAUDE.md)

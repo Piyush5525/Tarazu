@@ -2,8 +2,8 @@ import {
   ScanGate as BaseGate,
   LINE_FORMATS,
   readScan,
-} from "../.reference/shared/core/shop/scan-read.ts";
-import { distinctCodes } from "./v2/normalize.js";
+} from "../../.reference/shared/core/shop/scan-read.ts";
+import { distinctCodes } from "../products/normalize.js";
 export { readScan };
 /** After two codes shared a frame, how long none may be selected. */
 export const SEVERAL_HOLD_MS = 1000;
@@ -93,6 +93,7 @@ export const CHECK_TILTS = [-12, 12, -30, 30];
  * guard:  V3.1. Refuse when the frame also shows something that looks like a
  *         second barcode, even if it cannot be read (stripes.js).
  * patient: V3.2. One such picture does not refuse yet, see SecondBarcode.
+ * combined: V3.3. Reads like difficult, refuses like patient.
  */
 const plain = (degrees) => ({ degrees, even: false }),
   even = (degrees) => ({ degrees, even: true });
@@ -101,15 +102,17 @@ const baseline = {
   check: CHECK_TILTS.map(plain),
   confirm: false,
 };
+const difficult = {
+  search: [even(0), plain(-30), even(30), plain(-12), even(45), plain(30), even(-30), plain(12), even(-12), plain(45), even(12)],
+  check: [even(0), even(-30), even(30), plain(-12), plain(12)],
+  confirm: true,
+};
 export const MODES = {
   baseline,
   guarded: { ...baseline, guard: true },
   patient: { ...baseline, guard: true, patient: true },
-  difficult: {
-    search: [even(0), plain(-30), even(30), plain(-12), even(45), plain(30), even(-30), plain(12), even(-12), plain(45), even(12)],
-    check: [even(0), even(-30), even(30), plain(-12), plain(12)],
-    confirm: true,
-  },
+  difficult,
+  combined: { ...difficult, guard: true, patient: true },
 };
 /**
  * Decides over the pictures of one attempt what a possible second barcode means.

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Tarazu V5.7 • Label reader experiment</title>
+  <style>
+    body { font: 17px/1.5 system-ui, sans-serif; margin: 0; background: #f4f1ea; color: #17312b; }
+    main { max-width: 640px; margin: auto; padding: 16px; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    button { font: inherit; font-weight: 600; min-height: 48px; padding: 8px 16px; border-radius: 10px; border: 2px solid #17554a; background: #17554a; color: #fff; margin: 4px 4px 4px 0; }
+    button.alt { background: #fff; color: #17554a; }
+    button[aria-pressed="true"] { background: #17554a; color: #fff; }
+    button:disabled { opacity: 0.45; }
+    canvas { width: 100%; height: auto; border-radius: 10px; display: block; margin: 10px 0; }
+    #photo { touch-action: none; }
+    .field { background: #fff; border: 2px solid #99b4ac; border-radius: 10px; padding: 8px 12px; margin: 12px 0; }
+    .none { border-style: dashed; }
+    legend { font-weight: 600; }
+    .value { font-weight: 700; font-size: 22px; overflow-wrap: anywhere; }
+    small { display: block; color: #4b5f59; }
+    .warn { color: #b3261e; font-weight: 600; }
+    .note { background: #fff3d6; padding: 10px; border-radius: 8px; }
+    .item { border-top: 1px solid #99b4ac; padding: 8px 0; }
+    .pick { display: block; background: #fff3d6; padding: 8px; border-radius: 8px; margin: 8px 0; }
+    label input, #pack { font: inherit; width: 100%; box-sizing: border-box; min-height: 44px; padding: 6px 10px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+    #status { font-weight: 600; }
+    [hidden] { display: none !important; }
+  </style>
+  <main>
+    <h1>Label reader · V5.7</h1>
+    <p class="note">Test version. It reads a photo <b>on this phone</b>. It can be wrong, so compare every value with the pack. No stock, price or photo is saved or sent.</p>
+    <label>Pack name <input id="pack" autocomplete="off" placeholder="for example Tedhe Medhe" /></label>
+    <div>
+      <button id="take">Take photo</button><button id="choose" class="alt">Choose photo</button><button id="turn" class="alt" disabled>Turn photo</button>
+      <input id="camera" type="file" accept="image/*" capture="environment" hidden /><input id="file" type="file" accept="image/*" hidden />
+    </div>
+    <p id="status" role="status">Loading the reader, about 45 MB from the laptop…</p>
+    <canvas id="photo" hidden></canvas>
+    <button id="read" disabled>Read</button>
+    <div id="result"></div>
+    <p><span id="count">0 attempts</span> · <button id="save" class="alt" disabled>Download results</button></p>
+    <small id="offline" role="status"></small> <button id="again" class="alt" hidden>Try again</button>
+    <details><summary>Licences</summary><small>Text models: PP-OCRv6 small, PaddleOCR authors, from RapidOCR 3.10, Apache-2.0. Engine: ONNX Runtime Web 1.31.1, Microsoft, MIT.</small></details>
+  </main>
+  <script type="module" src="app.js"></script>
+</html>
