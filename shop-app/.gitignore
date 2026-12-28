@@ -9,3 +9,6 @@ frontend/ear/ort*
 *.wav
 *.xlsx
 *.csv
+Tarazu_ML/**/*.onnx
+Tarazu_ML/**/wake.json
+backend/tests/sound/

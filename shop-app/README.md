@@ -45,6 +45,6 @@ The browser tests use a hidden Chrome window and a drawn barcode. They are not a
 
 ## Not here, and not done
 
-- The "Hello Tara" models and recordings are not in Git, so calling her by voice does not work from this copy. Typing does.
+- The "Hello Tara" code is here ([README-wake-word.md](README-wake-word.md)), but its models and recordings are not in Git, so calling her by voice does not work from this copy. Typing does.
 - Order suggestions need the estimate file (`TARAZU_MODEL`). Without it Tara says that there are none.
 - The phone test is not finished. The label reader is not connected.

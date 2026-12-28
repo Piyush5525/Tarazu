@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { wakeHandler, samples } from "../src/tara-wake.mjs";
+const wav = (n) => readFile(new URL(`./sound/${n}.wav`, import.meta.url));
+const s = createServer(async (q, r) => { if (!(await wakeHandler(q, r))) { r.writeHead(404); r.end("other"); } }); await new Promise((r) => s.listen(0, "127.0.0.1", r)); const base = `http://127.0.0.1:${s.address().port}`; test.after(() => s.close());
+const ask = async (b) => { const r = await fetch(base + "/api/tara/wake/detect", { method: "POST", body: b }); return [r.status, await r.json()]; };
+test("says it is ready", async () => { const j = await (await fetch(base + "/api/tara/wake")).json(); assert.equal(j.ready, true); assert.deepEqual(j.phrases, ["Hello Tara", "Suno Tara"]); assert.equal(j.saves_sound, false); });
+test("hears Hello Tara in Hindi and English", async () => { for (const n of ["hello-tara-hindi", "hello-tara-english"]) { const [c, j] = await ask(await wav(n)); assert.equal(c, 200); assert.equal(j.phrase, "hello", n + JSON.stringify(j)); assert.equal(j.reply, "Hello, I am listening"); } });
+test("hears Suno Tara and answers in Hindi", async () => { for (const n of ["suno-tara-hindi", "suno-tara-english"]) { const [, j] = await ask(await wav(n)); assert.equal(j.phrase, "suno", n + JSON.stringify(j)); assert.equal(j.reply, "Namaste, I am responding"); assert.equal(j.language, "hi"); } });
+test("ignores other talk and silence", async () => { for (const b of [await wav("shop-talk"), await wav("hello-there"), Buffer.alloc(64000)]) { const [, j] = await ask(b); assert.equal(j.heard, false, JSON.stringify(j)); } });
+test("two questions at once do not mix", async () => { const r = await Promise.all([ask(await wav("hello-tara-hindi")), ask(await wav("shop-talk")), ask(await wav("hello-tara-hindi"))]); assert.deepEqual(r.map((x) => x[1].heard), [true, false, true]); });
+test("refuses bad sound", async () => { assert.equal((await ask(Buffer.alloc(100)))[0], 400); assert.equal((await ask(Buffer.from("RIFFxxxxWAVEjunkjunkjunkjunk")))[0], 400); assert.equal((await ask(Buffer.alloc(700000)))[0], 413); assert.equal((await ask(await wav("hello-tara-hindi")))[1].heard, true); assert.throws(() => samples(Buffer.alloc(3))); });
+test("gives only the model files", async () => { assert.equal((await fetch(base + "/api/tara/wake/wake.json")).status, 200); assert.equal((await fetch(base + "/api/tara/wake/results.json")).status, 404); assert.equal((await fetch(base + "/api/tara/wake/%2e%2e%2fpackage.json")).status, 404); assert.equal((await fetch(base + "/other")).status, 404); });
