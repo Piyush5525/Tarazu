@@ -1,0 +1,11 @@
+# Built by `npm run build:tara` from the folders above this one
+frontend/scanner/
+frontend/tara/
+frontend/ledger/scanner-rules.js
+# Models, recordings and shop files stay out of Git
+frontend/ear/*.onnx
+frontend/ear/wake.json
+frontend/ear/ort*
+*.wav
+*.xlsx
+*.csv

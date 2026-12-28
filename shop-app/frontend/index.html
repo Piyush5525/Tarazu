@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarazu desktop preview</title>
+<meta name="claude:search" content="Clickable desktop preview of Tarazu, a shop book for a kirana store. Screens for stock with Excel import, daily sales on a calendar, a full-screen camera barcode scanner, sales analytics with bar graphs, and shop settings. Rounded white cards with black buttons, a light and dark mode and four colour palettes, with blur-in, count-up and liquid theme animations.">
+<link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="frame">
+  <header class="top">
+    <a class="chip brand" href="#overview" aria-label="Tarazu, overview"><span class="logo" aria-hidden="true"><i class="stand"></i><i class="beam"><i class="bar"></i><i class="pan l"></i><i class="pan r"></i></i></span><b>Tarazu</b></a>
+    <nav class="chip menu" id="menu" aria-label="Main"></nav>
+    <div class="chip tools" id="tools"></div>
+    <button class="chip me" id="me" aria-haspopup="true"><span class="face" id="face"></span><span class="who"><b id="mn">Demo Store</b><small id="mi">owner@example.com</small></span><span id="medown"></span></button>
+  </header>
+  <aside class="rail" id="rail" aria-label="Shortcuts"></aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<button class="tara" id="tara" aria-label="Ask Tara" aria-expanded="false"></button>
+<div class="hint" id="hint" hidden></div>
+<section class="chat" id="chat" aria-label="Tara" hidden></section>
+<div id="pop" class="pop" hidden></div>
+<div id="tip" class="tip" role="status" hidden></div>
+<div id="toast" class="toast" role="status"></div>
+<script src="icons.js"></script>
+<script src="same-entry.js"></script>
+<script src="shop.js"></script>
+<script src="ui.js"></script>
+<script src="ear/tara-ear.js"></script>
+<script src="tara.js"></script>
+<script src="glass.js"></script>
+<script src="upload.js"></script>
+<script src="login.js"></script>
+<script type="module" src="ledger/book.mjs"></script>
+</body>
+</html>

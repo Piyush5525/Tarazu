@@ -1,0 +1,13 @@
+{
+  "name": "tarazu-shop-app",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve frontend -l 8080",
+    "dev": "npx --yes serve frontend -l 8080",
+    "serve": "npx --yes serve frontend -l 8080",
+    "test:ledger": "node --test tests/ledger.test.mjs tests/screen.test.mjs tests/tara-app.test.mjs && node tests/ledger-browser.mjs",
+    "test": "node tests/shop.test.js && node tests/tara.test.js && node --test backend/tests/same-entry.test.mjs",
+    "test:app": "node tests/app-browser.mjs && node tests/scan-browser.mjs",
+    "build:tara": "node tools/build-tara.mjs"
+  }
+}
