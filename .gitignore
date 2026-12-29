@@ -34,3 +34,5 @@ tarazu-training*/
 **/frames/*.PNG
 # Training manifest extracted loose into the root (it lists scanned digits)
 /manifest.json
+# The README film: made-up shop, no private data
+!docs/media/*.mp4

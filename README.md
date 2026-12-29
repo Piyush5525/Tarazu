@@ -1,71 +1,194 @@
-# Tarazu · Vision baseline
+<a href="docs/media/banner-4k.webp"><img src="docs/media/banner.webp" width="100%" alt="A gold weighing scale on a kirana shop counter. One pan holds a red bahi khata and loose paper slips, the other a phone running Tarazu, and the phone outweighs the paper. Beside it stands the name Tarazu in gold letters."></a>
 
-**Continuing this project? Start with [the prompt to continue](docs/CONTINUE_PROMPT.md).**
+<h1 align="center">Tarazu · तराज़ू</h1>
 
-**Current checkpoint: scanner V3.2, label reader V5.7, Tara T1.2, reports A1.1. Only short phone tests done.** V2 ready for teammate integration review; its physical validation is incomplete too. This is a local experiment for Piyush’s side of the new project. No billing, cloud, uploads, model training or inventory changes. The page opens in the plain V1 barcode check, where a match only means the digits agree. The separate **Product lookup (V2 test)** switch uses practice shops and a public product list that can suggest names. A person confirms every product.
+<p align="center"><b>A shop book for kirana stores.</b><br>Scan a packet, make the bill, and ask how the shop is doing in English, Hindi or Hinglish.</p>
 
-V2: [architecture](docs/V2_ARCHITECTURE.md) · [how a product is identified](docs/V2_PRODUCT_IDENTIFICATION.md) · [link safety](docs/V2_MAPPING_SAFETY.md) · [product list audit](docs/V2_CATALOGUE_AUDIT.md) · [test results](docs/V2_TEST_RESULTS.md) · [phone test](docs/V2_MANUAL_TESTING.md) · [hand-off for the app](docs/HANDOFF.md)
+<p align="center"><a href="#the-problem">Problem</a> · <a href="#how-it-works">How it works</a> · <a href="#the-app">The app</a> · <a href="#run-it">Run it</a> · <a href="#where-it-stands">Where it stands</a></p>
 
-V3: [test results](docs/V3_TEST_RESULTS.md) · [phone test](docs/V3_MANUAL_TESTING.md) · [V3.1 and V3.2](docs/V31_SECOND_BARCODE.md) · [kept versions and their addresses](docs/VERSION_LINKS.md)
+A *tarazu* is the weighing scale on a shop counter. This one weighs the old way of running a shop, a red ledger and loose slips, against one phone that keeps the whole book.
 
-Prepared, not part of the scanner: [V4 photo tools](docs/V4_DATA_PLAN.md) · [V5 label text and V6 hand-off experiments](docs/EXPERIMENTS.md)
+## The problem
 
-## Folders
+<img src="docs/media/problem.webp" width="100%" alt="Paper slips weigh down a pan that holds a red bahi khata. The scale tips over and red question marks hang above it.">
+
+A small shop sells hundreds of things a day, and most of it is kept in the owner's head, a notebook and scraps of paper. At closing time, simple questions have no sure answer.
+
+| The question | What happens today | With Tarazu |
+| --- | --- | --- |
+| What did I sell today? | Add up the slips and hope none is missing | Every bill is in the book as it is made |
+| What is running out? | Look along the shelves | Each product has a count and a low mark |
+| What will expire soon? | Found when a customer finds it | Each batch keeps its own date |
+| Who owes me money? | Search the *udhaar* pages | One list, with the date each debt began |
+| Did I make a profit? | A guess | Counted from what the goods cost, or shown as *not known* |
+
+## How it works
+
+<a href="docs/media/workflow-4k.webp"><img src="docs/media/workflow.webp" width="100%" alt="3D animation of five steps joined by a gold path: 1 Packet, 2 Scan, 3 You say yes, 4 Shop book, 5 Tara. A light travels along the path."></a>
+
+1. **Packet.** Hold one packet up to the camera.
+2. **Scan.** The barcode is read on the device. If two different codes are seen, nothing is chosen.
+3. **You say yes.** The app names the product and waits. Nothing reaches the bill before a person agrees.
+4. **Shop book.** Each sale, return and delivery is a new entry. Old entries are never changed.
+5. **Tara.** She answers from that book, and cannot write to it.
+
+### From one scan to one bill
+
+```mermaid
+flowchart TD
+  A([Show a packet]) --> B[Read the barcode]
+  B --> C{One clear code?}
+  C -->|No, or two codes| D[Nothing is chosen. Try again]
+  D --> A
+  C -->|Yes| E{Confirmed for this shop before?}
+  E -->|Yes| F[Is it this item?]
+  E -->|No| G[A person picks the item]
+  F --> H{A person says yes?}
+  G --> H
+  H -->|No| D
+  H -->|Yes| I[Goes on the bill]
+  I --> J{How is it paid?}
+  J --> K[Cash]
+  J --> L[UPI]
+  J --> M[Udhaar, with a name]
+  K & L & M --> N[(Saved in the shop book)]
+  classDef gold fill:#ffc64f,stroke:#8a5a00,color:#1b1200
+  classDef teal fill:#0f8f7f,stroke:#0b2a24,color:#ffffff
+  class H,I gold
+  class N teal
+```
+
+### How the parts fit together
+
+```mermaid
+flowchart LR
+  subgraph device [Phone or computer]
+    S[Scanner] --> UI[App screens]
+    UI -->|adds entries| L[(Shop book)]
+    L -->|read only| T[Tara]
+    L -->|read only| R[Reports]
+    T --> UI
+    R --> UI
+  end
+  subgraph shop [Shop computer]
+    B[(Shared copy of the book)]
+  end
+  L <-->|about every 5 seconds| B
+  classDef gold fill:#ffc64f,stroke:#8a5a00,color:#1b1200
+  classDef teal fill:#0f8f7f,stroke:#0b2a24,color:#ffffff
+  class T,R gold
+  class L,B teal
+```
+
+An entry is saved in the browser first and copied over after. If the shop computer does not answer, selling goes on and the entries follow later.
+
+### Asking Tara
+
+```mermaid
+sequenceDiagram
+  actor O as Owner
+  participant T as Tara
+  participant B as Shop book
+  O->>T: आज कितनी बिक्री हुई?
+  T->>B: Read today's entries
+  B-->>T: Bills, returns, payments
+  T-->>O: The net sale, and up to what time it was counted
+  O->>T: Add 10 packets of noodles
+  T-->>O: Refuses, and names the screen to use
+```
+
+## The app
+
+<img src="docs/media/devices.webp" width="100%" alt="3D picture of a laptop and a phone showing the same shop in Tarazu.">
+
+The pictures below are unedited captures of the running app, at desktop and phone size. The shop, its 1,521 bills, its customers and the packet are made up, and a drawn packet stands in for the camera.
+
+### On a computer
+
+| Overview | Analytics |
+| --- | --- |
+| <a href="docs/media/screens/pc-overview.webp"><img src="docs/media/screens/pc-overview.webp" alt="Overview on a computer: today's sale, bills, low stock and the last seven days"></a> | <a href="docs/media/screens/pc-analytics.webp"><img src="docs/media/screens/pc-analytics.webp" alt="Analytics on a computer: sales, bills and profit for December with a bar for each day"></a> |
+| **Stock, with batches and dates** | **Sales calendar** |
+| <a href="docs/media/screens/pc-stock.webp"><img src="docs/media/screens/pc-stock.webp" alt="Stock table with amount left, price, next expiry date and status"></a> | <a href="docs/media/screens/pc-sell.webp"><img src="docs/media/screens/pc-sell.webp" alt="Calendar of December with the sale of each day and the bills of the chosen day"></a> |
+| **Scan and confirm** | **Tara** |
+| <a href="docs/media/screens/pc-scan-bill.webp"><img src="docs/media/screens/pc-scan-bill.webp" alt="Scan screen: the packet is read and the app asks before adding it to the bill"></a> | <a href="docs/media/screens/pc-tara.webp"><img src="docs/media/screens/pc-tara.webp" alt="Tara answers how much was sold this week"></a> |
+
+### On a phone
+
+| Overview | Scan | Say yes | On the bill |
+| --- | --- | --- | --- |
+| <a href="docs/media/screens/phone-overview.webp"><img src="docs/media/screens/phone-overview.webp" alt="Overview on a phone"></a> | <a href="docs/media/screens/phone-scan-ask.webp"><img src="docs/media/screens/phone-scan-ask.webp" alt="The barcode is read and marked as not confirmed yet"></a> | <a href="docs/media/screens/phone-scan-bill.webp"><img src="docs/media/screens/phone-scan-bill.webp" alt="The app asks: Yes, add to the bill at 14 rupees"></a> | <a href="docs/media/screens/phone-scan-done.webp"><img src="docs/media/screens/phone-scan-done.webp" alt="The item is on the bill, with cash, UPI and udhaar"></a> |
+| **Tara in Hinglish** | **Tara in Hindi** | **Stock** | **Dark theme** |
+| <a href="docs/media/screens/phone-tara2.webp"><img src="docs/media/screens/phone-tara2.webp" alt="Tara answers aaj kitni sale hui in Hinglish"></a> | <a href="docs/media/screens/phone-tara3.webp"><img src="docs/media/screens/phone-tara3.webp" alt="Tara lists in Hindi what is running low"></a> | <a href="docs/media/screens/phone-stock.webp"><img src="docs/media/screens/phone-stock.webp" alt="Stock on a phone"></a> | <a href="docs/media/screens/phone-dark.webp"><img src="docs/media/screens/phone-dark.webp" alt="Overview on a phone in the dark theme"></a> |
+
+## What it will not do
+
+- **Guess.** A price, date, product or customer that is not known stays *not known*. It is never shown as zero.
+- **Add by itself.** A scan is a suggestion until a person says yes.
+- **Rewrite the past.** A mistake is corrected with a new entry, so the old one can still be seen.
+- **Show everything to everyone.** Helpers can sell and add stock. Cost and profit are for the owner.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22 or 24, Git and Chrome.
+
+```sh
+git clone https://github.com/Piyush5525/Tarazu.git
+cd Tarazu
+npm ci
+npm run baseline
+cd shop-app
+npm run build:tara
+npm start
+```
+
+Open **http://localhost:8080** and log in with any made-up name and password: there is no real login yet. On Windows, write `npm.cmd` in place of `npm`.
+
+`npm run baseline` downloads seven pinned files from an earlier project, checks each one against a fixed hash, and runs the tests.
+
+To use it on an Android phone over USB, turn on USB debugging, run `adb reverse tcp:8080 tcp:8080`, and open the same address in Chrome on the phone.
+
+## Where it stands
+
+This is a working prototype for practice data. **Do not run a real shop on it yet.**
+
+| Works, tested on a laptop | Not finished |
+| --- | --- |
+| Stock with batches and dates, and Excel import | The phone test: short scans only so far |
+| Bills, returns, udhaar and cancelled bills | A real login |
+| Barcode scanning with a yes for every item | A backup outside the shop computer |
+| Tara by typing, in English, Hindi and Hinglish | Tara by voice: her speech models are not in this repository |
+| Weekly and monthly reports | Reading dates and MRP from labels: works on its own, not in the app |
+| Several devices sharing one book | Spotting one sale that two phones both saved |
+
+Tests on 29 December 2026, on a laptop:
+
+| Part | Passed |
+| --- | --- |
+| Scanner, products, labels, Tara and reports | 265 of 265 |
+| Shop book, screens and Tara in the app | 41 of 41 |
+| Whole app in a browser | 43 of 43 |
+| Scan screens in a browser | 36 of 36 |
+| Shop book against its contract | 101 of 101 |
+| Two devices sharing a book, in a browser | 16 of 16 |
+| Shop computer's service | 8 of 8 |
+
+These use made-up shops and a drawn barcode. They do not show how the app does with real packets, real light or a real shopkeeper's questions.
+
+## Find your way around
 
 | Folder | What is in it |
 | --- | --- |
-| [backend/](backend/) | All logic, no screens. There is no server or database yet; it runs in the browser and in the tests |
-| backend/scanner | Reads barcodes from camera frames |
-| backend/products | Finds the product for a barcode (V2) |
-| backend/labels | Reads and sorts label text: MRP, dates, batch (V5) |
-| backend/shop, forecast, tara | Shop figures and reports, estimates, Tara's answers |
-| backend/training | Training scripts for the estimates |
-| backend/handoff | Hand-off trial with a practice ledger (V6) |
-| [frontend/](frontend/) | The test pages: scanner, label-reader, label-text, shop |
-| [test/](test/) | Automatic tests |
-| [tools/](tools/) | Build, check and start scripts |
+| [shop-app/](shop-app/) | The app: screens, shop book and the shop computer's service |
+| [backend/](backend/) | The logic: scanner, products, labels, figures, forecasts and Tara |
+| [frontend/](frontend/) | Test pages for the scanner, labels, Tara and reports |
+| [test/](test/) and [tools/](tools/) | Tests, builds and checks |
 | [docs/](docs/) | Notes, results and phone tests |
 
-Kept versions live outside this folder and still use the folder names of their time (`src`, `insight`, `experiments`).
+**To go further:** [run and test the app](shop-app/README.md) · [continue the app](shop-app/docs/HANDOVER.md) · [scanner and reports labs](docs/LABS.md) · [system order and test gates](docs/SYSTEMS.md) · [Tara](docs/T1_TARA_IMPLEMENTATION.md) · [reports and reorder](docs/A1_REPORTS_AND_REORDER.md)
 
-## Open in a fresh IDE
+## Credits and reuse
 
-Clone **[Piyush5525/Tarazu](https://github.com/Piyush5525/Tarazu)** and open its root in Antigravity. If you already have a clone, check `git status` and `git remote -v` before a fast-forward pull. Don't clone inside an existing clone. Use Node.js 22 or 24 LTS, npm and Git. On Windows run these one line at a time in the integrated terminal.
+Barcode reading uses [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT). Suggested product names come from [Open Food Facts](https://world.openfoodfacts.org) under the ODbL. The packets and brands in the pictures are invented.
 
-```powershell
-node --version
-npm.cmd ci
-npm.cmd run baseline
-npm.cmd start
-```
-
-On macOS/Linux use npm instead of npm.cmd. Wait for the tests to pass before starting the server. Open **http://127.0.0.1:4183/** in an external Chrome window. Stop the server with Ctrl+C. No Python, GPU, Colab, paid service, API key or extension is needed.
-
-## What gets reused
-
-The old project is read-only: [Piyush5525/Tarazu-Hackathon at 489cf0ac](https://github.com/Piyush5525/Tarazu-Hackathon/tree/489cf0ac469e857fe3bae6ebb7c185592659e861). We use the same ZXing-WASM reader version 3.1.9 and seven files from that revision.
-
-| Reference path | Why it is needed |
-| --- | --- |
-| shared/core/shop/gtin.ts | Preserve zeros and check retail digits |
-| shared/core/shop/scan-read.ts | Validate candidates, compare frames and block repeats |
-| shared/core/shop/gs1.ts | Parser required by the existing validator |
-| shared/core/ledger/barcode.ts | Only the label pattern and cleaner are included in the build |
-| shared/core/shop/name-check.ts | V2: compare a shop's item name with the public list |
-| …/C3_Product_Catalogue/extracted/india_catalogue.json | V2: public product list, ODbL, from Open Food Facts |
-| …/C3_Product_Catalogue/extracted/LICENSE_AND_SOURCE.txt | V2: its licence notice, shown in the lab |
-
-After installing packages, `npm run baseline` fetches exactly these seven files into .reference, checks SHA-256, builds a local lab under .lab and runs the tests. Both folders are ignored. Do not publish generated bundles or the previous sources without checking reuse rights. The reference repo grants no general licence. No deploy is configured.
-
-If raw GitHub is unavailable and you have a separate, authorized Git clone of the old project with this commit, set `$env:TARAZU_SOURCE = 'D:\\path\\to\\Tarazu-Hackathon'` to its actual directory in PowerShell. Run the same baseline command. The script reads Git objects using git show, without changing that checkout. Do not bypass a digest failure. With cached files you can rebuild and retest using `npm test`.
-
-## Test one real packet
-
-1. Wait for **Local cache ready**. Open the camera and allow access. Type the retail digits printed below the bars as the answer key. They are used only for checking the result, never sent to the reader.
-2. Place one packet fully in view. Select the condition and start a two-second attempt. Hold steady. Compare the displayed digits. Remove the packet fully before trying again.
-3. **Download results before refreshing**. Results live only in that tab. Ordinary scans save no photos. [Training photos](docs/TRAINING.md) are opt-in, reviewed locally and never uploaded by the lab. Treat exported identifiers as private. Keep exports outside Git.
-4. Turn off internet, reload the same URL, open the camera and repeat. Review [the phone checklist](docs/PHONE.md) before moving on.
-
-The lab uses full camera frames, the linear formats of the old reader and the old acceptance logic, plus these rules: six scan lines must agree on a code, not two; one camera frame counts at most once; after two different codes in one attempt, nothing is selected any more. Before accepting a code it also rereads that frame turned 12 and 30 degrees each way, to look for a second one. A frame that reads nothing is tried once more at one of five angles in turn. The optional **V3 test** way of reading also evens out the light and accepts a number only if a second, different view shows it. It is a controlled baseline, not the complete old camera, shop catalogue or checkout. It cannot test cart duplication or MRP. The frame agreement test is separate from native camera performance.
-
-[System order and test gates](docs/SYSTEMS.md) · [Tara and shop reports](docs/T1_A1_MORNING_REPORT.md) · [Agent instructions](CLAUDE.md)
+This repository has no general licence yet, so please ask before reusing its code.
