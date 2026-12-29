@@ -4,13 +4,19 @@
 
 <p align="center"><b>A shop book for kirana stores.</b><br>Scan a packet, make the bill, and ask how the shop is doing in English, Hindi or Hinglish.</p>
 
-<p align="center"><a href="#the-problem">Problem</a> · <a href="#how-it-works">How it works</a> · <a href="#the-app">The app</a> · <a href="#run-it">Run it</a> · <a href="#where-it-stands">Where it stands</a></p>
+<p align="center"><a href="#the-film">Film</a> · <a href="#the-problem">Problem</a> · <a href="#how-it-works">How it works</a> · <a href="#the-app">The app</a> · <a href="#run-it">Run it</a> · <a href="#where-it-stands">Where it stands</a></p>
 
 A *tarazu* is the weighing scale on a shop counter. This one weighs the old way of running a shop, a red ledger and loose slips, against one phone that keeps the whole book.
 
+## The film
+
+<a href="docs/media/tarazu-film.mp4"><img src="docs/media/film-preview.webp" width="100%" alt="Moving preview of the Tarazu film: slips pile up on the scale, a packet is scanned, the entry goes into the shop book, and Tara answers questions."></a>
+
+**[Watch the film](docs/media/tarazu-film.mp4)** · half a minute, with captions, no sound.
+
 ## The problem
 
-<img src="docs/media/problem.webp" width="100%" alt="Paper slips weigh down a pan that holds a red bahi khata. The scale tips over and red question marks hang above it.">
+<img src="docs/media/problem.webp" width="100%" alt="Animation: paper slips fall onto a pan that holds a red bahi khata. The scale tips over and red question marks appear above it.">
 
 A small shop sells hundreds of things a day, and most of it is kept in the owner's head, a notebook and scraps of paper. At closing time, simple questions have no sure answer.
 
