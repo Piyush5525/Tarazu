@@ -61,7 +61,7 @@ flowchart TD
 ### How the parts fit together
 
 ```mermaid
-flowchart LR
+flowchart TD
   subgraph device [Phone or computer]
     S[Scanner] --> UI[App screens]
     UI -->|adds entries| L[(Shop book)]
