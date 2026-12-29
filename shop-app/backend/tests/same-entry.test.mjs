@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const { findSame } = createRequire(import.meta.url)("../src/same-entry.cjs");
+const sale = (id, device, at, x = {}) => ({ id, kind: "sale", device, at, mode: "Cash", lines: [{ item: "milk", qty: 2, price: 2800 }], ...x });
+const gone = (l) => findSame(l).map((x) => x.remove).sort();
+test("the same sale on two phones is counted once, the earliest stays", () => assert.deepEqual(findSame([sale("b", "helper", 40e3), sale("a", "owner", 0)]), [{ remove: "b", keep: "a" }]));
+test("three phones", () => assert.deepEqual(gone([sale("a", "p1", 0), sale("b", "p2", 1e3), sale("c", "p3", 2e3)]), ["b", "c"]));
+test("one phone selling the same thing twice is two real sales", () => assert.deepEqual(gone([sale("a", "p1", 0), sale("b", "p1", 5e3)]), []));
+test("two real sales, each saved on both phones", () => assert.deepEqual(gone([sale("a", "p1", 0), sale("b", "p2", 5e3), sale("c", "p1", 60e3), sale("d", "p2", 65e3)]), ["b", "d"]));
+test("different amount, payment or a later time stays", () => assert.deepEqual(gone([sale("a", "p1", 0), sale("b", "p2", 1e3, { mode: "UPI" }), sale("c", "p3", 1e3, { lines: [{ item: "milk", qty: 3, price: 2800 }] }), sale("d", "p4", 121e3)]), []));
+test("put back by the owner stays", () => assert.deepEqual(gone([sale("a", "p1", 0), sale("b", "p2", 1e3, { kept: true })]), []));
+test("same stock has a longer time", () => assert.deepEqual(gone([sale("a", "p1", 0, { kind: "stock" }), sale("b", "p2", 20 * 60e3, { kind: "stock" })]), ["b"]));

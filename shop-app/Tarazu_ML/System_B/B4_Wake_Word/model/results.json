@@ -1,0 +1,80 @@
+{
+ "settings": [
+  0.3,
+  0.85,
+  3
+ ],
+ "real_human_wake_phrase_tested": false,
+ "tests": {
+  "hello hi clean": {
+   "sounds": 124,
+   "opened_correctly": 121,
+   "minutes": 5.9
+  },
+  "hello hi noisy": {
+   "sounds": 124,
+   "opened_correctly": 108,
+   "minutes": 5.9
+  },
+  "hello en clean": {
+   "sounds": 170,
+   "opened_correctly": 164,
+   "minutes": 7.7
+  },
+  "hello en noisy": {
+   "sounds": 170,
+   "opened_correctly": 157,
+   "minutes": 7.7
+  },
+  "suno hi clean": {
+   "sounds": 124,
+   "opened_correctly": 124,
+   "minutes": 5.9
+  },
+  "suno hi noisy": {
+   "sounds": 124,
+   "opened_correctly": 108,
+   "minutes": 5.9
+  },
+  "suno en clean": {
+   "sounds": 170,
+   "opened_correctly": 167,
+   "minutes": 7.9
+  },
+  "suno en noisy": {
+   "sounds": 170,
+   "opened_correctly": 152,
+   "minutes": 7.9
+  },
+  "close words": {
+   "sounds": 900,
+   "opened_wrongly": 39,
+   "minutes": 40.9
+  },
+  "shop talk": {
+   "sounds": 400,
+   "opened_wrongly": 0,
+   "minutes": 20.2
+  },
+  "real people: words": {
+   "sounds": 188,
+   "opened_wrongly": 0,
+   "minutes": 62.6
+  },
+  "real people: sentences": {
+   "sounds": 11,
+   "opened_wrongly": 0,
+   "minutes": 3.5
+  },
+  "real people: digits": {
+   "sounds": 32,
+   "opened_wrongly": 0,
+   "minutes": 10.4
+  },
+  "noises": {
+   "sounds": 400,
+   "opened_wrongly": 0,
+   "minutes": 33.3
+  }
+ }
+}
