@@ -21,7 +21,7 @@ It plays here by itself: half a minute, with captions and no sound. **[Download 
 
 ## The problem
 
-<img src="docs/media/problem.webp" width="100%" alt="Animation: paper slips fall onto a pan that holds a red bahi khata. The scale tips over and red question marks appear above it.">
+<a href="docs/media/problem-4k.webp"><img src="docs/media/problem.webp" width="100%" alt="Animation, seen from above: an open bahi khata on a shop desk at night, with chai, coins and a calculator that shows only question marks. Paper slips fall and cover it, asking: What sold today? Who owes me money? What is running out? What will expire? Did I make a profit?"></a>
 
 A small shop sells hundreds of things a day, and most of it is kept in the owner's head, a notebook and scraps of paper. At closing time, simple questions have no sure answer.
 
