@@ -41,6 +41,8 @@ export class Ledger {
 
   /* Setting up */
   begin({ name, practice, ...r }) { return this.#write('SHOP', { ...r, name, practice }, s => s.shop ? no('SHOP_EXISTS') : { name, practice }, true); }
+  /** Another name for the shop. The first one stays in the book. */
+  rename({ id, name }) { return this.#write('RENAME', { id, name }, () => ({ name }), true); }
   /** A new product, or changes to one when productId is given. Every flavour and size is its own product. */
   saveProduct({ id, productId, ...set }) { return this.#write('PRODUCT', { id, productId, ...set }, (s, id, at) => { if (productId && !s.products.has(productId)) no('UNKNOWN_PRODUCT'); if (productId) return { productId, set }; if (!set.name || !set.unit) no('BAD_ENTRY'); return { productId: id, set: { since: dayOf(at), ...set } }; }); }
   addCustomer({ id, name }) { return this.#write('CUSTOMER', { id, name }, (s, id) => ({ customerId: id, name })); }
@@ -136,7 +138,7 @@ export class Ledger {
           const bad = problem(e, shopId); if (bad) { refuse(e, bad); continue; }
           const old = ids.get(e.id); if (old) { if (canonical(old) === canonical(e)) out.repeated++; else refuse(e, 'ID_REUSED'); continue; }
           if (e.type === 'SHOP' && [...ids.values()].some(x => x.type === 'SHOP')) { refuse(e, 'SHOP_EXISTS'); continue; }
-          if (['SHOP', 'CANCEL', 'CREDIT', 'GAP'].includes(e.type) && e.by.role !== 'owner') { refuse(e, 'NOT_ALLOWED'); continue; }
+          if (['SHOP', 'RENAME', 'CANCEL', 'CREDIT', 'GAP'].includes(e.type) && e.by.role !== 'owner') { refuse(e, 'NOT_ALLOWED'); continue; }
           if (e.type === 'LINK') { const why = this.#linkProblem(e, [...ids.values()].filter(x => x.type === 'LINK').map(x => x.link)); if (why) { refuse(e, why); continue; } }
           ids.set(e.id, e); add.push(e);
         }

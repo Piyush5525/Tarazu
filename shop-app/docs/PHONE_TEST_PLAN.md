@@ -69,7 +69,7 @@ Even a full pass proves little beyond these packets. With 0 wrong in 60 scans, t
    The first command must show your phone with the word `device`. The second prints `8080`. If the phone is missing or `unauthorized`, unplug the cable, plug it in and repeat.
 4. On the phone open Chrome and go to **http://localhost:8080**. Always use exactly this address: the shop book belongs to it.
 5. Log in with any made-up name and password, and press **Open my shop**.
-6. The shop must be **empty**. If it is not, write down what is in it and tell me before going on. Do not clear the browser's data.
+6. The shop must be **empty**. The phone now starts with the shop book of the computer, so for this test start the app with a new folder: `$env:TARAZU_DATA = "$HOME\tarazu-phone-test"; npm.cmd start`. If it is not, write down what is in it and tell me before going on. Do not clear the browser's data.
 7. Write down the phone model, the Chrome version (Chrome menu, Settings, About Chrome), the place and the light.
 
 Keep the cable connected during the whole test. The page comes through it.

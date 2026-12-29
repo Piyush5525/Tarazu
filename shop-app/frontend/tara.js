@@ -45,8 +45,8 @@ function makeListener(on) { // on: { partial, final, end(reason) }
 
 /* ---------- her window ---------- */
 function makeTara(app) {
-  const box = $('#chat'), btn = $('#tara'), hint = $('#hint'), v = { wake: false, want: false, mode: 'rest', buf: '', loud: true, lang: 'en', msgs: [], token: 0 };
-  try { v.lang = localStorage.getItem('tz-tara-lang') === 'hi' ? 'hi' : 'en'; v.loud = localStorage.getItem('tz-tara-loud') !== '0'; v.want = localStorage.getItem('tz-tara-wake') === '1'; localStorage.removeItem('tz-tara-tune'); } catch { }
+  const box = $('#chat'), btn = $('#tara'), hint = $('#hint'), v = { wake: false, want: false, why: '', mode: 'rest', buf: '', loud: true, lang: 'en', msgs: [], token: 0 };
+  try { v.lang = localStorage.getItem('tz-tara-lang') === 'hi' ? 'hi' : 'en'; v.loud = localStorage.getItem('tz-tara-loud') !== '0'; localStorage.removeItem('tz-tara-wake'); localStorage.removeItem('tz-tara-tune'); } catch { }
   const L = (en, hi) => v.lang === 'hi' ? hi : en, keep = (k, x) => { try { localStorage.setItem(k, x); } catch { } };
   const ASKS = () => [['trend', L('How much did I sell today?', 'आज कितनी बिक्री हुई?'), L('Sales', 'बिक्री')], ['alert', L('What is running low?', 'क्या कम है?'), L('Low stock', 'कम स्टॉक')], ['chart', L('What sold most this week?', 'सबसे ज़्यादा क्या बिका?'), L('Best sellers', 'सबसे ज़्यादा बिका')], ['clock', L('What expires soon?', 'क्या एक्सपायर होने वाला है?'), L('Expiry', 'एक्सपायरी')]];
   const words = makeListener({ partial: t => hear(t, false), final: t => hear(t, true), end: why => { if (v.mode !== 'hear') return; if (v.buf.trim()) return settle(100); rest(); if (['network', 'not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(why)) return note(WHY(why)); if (v.follow && Date.now() < v.until && !box.hidden) return listen(true); if (!v.follow) note(L('I did not hear anything. Tap the mic and speak.', 'कुछ सुनाई नहीं दिया। माइक दबाकर बोलिए।')); } });
@@ -72,11 +72,11 @@ function makeTara(app) {
     const end = l.lastElementChild; l.scrollTo({ top: end && !end.classList.contains('u') && end.offsetHeight > l.clientHeight ? end.offsetTop : l.scrollHeight, behavior: still() ? 'auto' : 'smooth' });
   }
   function paint() {
-    const m = v.mode, open = !box.hidden; btn.dataset.mode = m === 'rest' && v.wake ? 'wake' : m; hint.hidden = open || !(v.wake || v.want); hint.textContent = v.wake ? L('Say “Hello Tara” or “Suno Tara”', '“Suno Tara” या “Hello Tara” बोलिए') : L('Click anywhere to start listening', 'सुनना शुरू करने के लिए कहीं भी क्लिक करें'); ear.muted = m !== 'rest'; box.dataset.wake = v.wake; box.dataset.mode = m; if (!open || !$('#tf')) return;
-    $('#ts').textContent = { rest: v.wake ? L('Waiting for my name', 'अपने नाम का इंतज़ार') : L('Ready', 'तैयार'), hear: L('Listening…', 'सुन रही हूँ…'), think: L('Thinking…', 'सोच रही हूँ…'), talk: L('Speaking', 'बोल रही हूँ') }[m]; $('#hs').textContent = v.loading ? L('Getting ready…', 'तैयार हो रहा है…') : v.wake ? L('On. I open for these two only', 'चालू है। मैं सिर्फ़ इन दो पर खुलती हूँ') : L('Works on this computer, no internet', 'इसी कंप्यूटर पर, बिना इंटरनेट');
+    const m = v.mode, open = !box.hidden; btn.dataset.mode = m === 'rest' && v.wake ? 'wake' : m; hint.hidden = open || !(v.wake || v.loading && ear.ctx?.state === 'suspended'); hint.textContent = v.wake ? L('Say “Hello Tara” or “Suno Tara”', '“Suno Tara” या “Hello Tara” बोलिए') : L('Click anywhere to start listening', 'सुनना शुरू करने के लिए कहीं भी क्लिक करें'); ear.muted = m !== 'rest'; box.dataset.wake = v.wake; box.dataset.mode = m; if (!open || !$('#tf')) return;
+    $('#ts').textContent = { rest: v.wake ? L('Waiting for my name', 'अपने नाम का इंतज़ार') : L('Ready', 'तैयार'), hear: L('Listening…', 'सुन रही हूँ…'), think: L('Thinking…', 'सोच रही हूँ…'), talk: L('Speaking', 'बोल रही हूँ') }[m]; $('#hs').textContent = v.loading ? L('Getting ready…', 'तैयार हो रहा है…') : v.wake ? L('On. I open for these two only', 'चालू है। मैं सिर्फ़ इन दो पर खुलती हूँ') : v.why === 'blocked' ? L('Allow the microphone for this page', 'इस पेज के लिए माइक चालू करें') : v.why === 'none' ? L('No microphone was found', 'माइक नहीं मिला') : L('Works on this computer, no internet', 'इसी कंप्यूटर पर, बिना इंटरनेट');
     const q = $('#tq'), mic = $('#tm'); q.placeholder = m === 'hear' ? L('Speak now…', 'बोलिए…') : L('Ask a question', 'सवाल पूछिए'); q.readOnly = m === 'hear'; $('#tf').classList.toggle('typed', !!q.value.trim() && m !== 'hear');
     mic.innerHTML = icon(m === 'hear' || m === 'talk' ? 'stop' : 'mic'); mic.setAttribute('aria-label', m === 'hear' ? 'Stop listening' : m === 'talk' ? 'Stop speaking' : 'Ask by voice'); mic.title = mic.getAttribute('aria-label');
-    const w = $('#tw'); w.setAttribute('aria-checked', v.wake); $('#tv').innerHTML = icon(v.loud ? 'vol' : 'mute'); $('#tv').title = v.loud ? 'Voice replies are on' : 'Voice replies are off'; $('#tv').setAttribute('aria-label', $('#tv').title); $('#tl').innerHTML = `<b>${v.lang === 'hi' ? 'अ' : 'A'}</b>`; $('#tl').title = v.lang === 'hi' ? 'Change to English' : 'हिन्दी में बदलें'; $('#tl').setAttribute('aria-label', $('#tl').title);
+    const w = $('#tw'); w.setAttribute('aria-checked', v.want); $('#tv').innerHTML = icon(v.loud ? 'vol' : 'mute'); $('#tv').title = v.loud ? 'Voice replies are on' : 'Voice replies are off'; $('#tv').setAttribute('aria-label', $('#tv').title); $('#tl').innerHTML = `<b>${v.lang === 'hi' ? 'अ' : 'A'}</b>`; $('#tl').title = v.lang === 'hi' ? 'Change to English' : 'हिन्दी में बदलें'; $('#tl').setAttribute('aria-label', $('#tl').title);
   }
   function note(t) { const n = $('#tn'); if (box.hidden || !n) return t && toast(t); n.textContent = t || ''; n.hidden = !t; }
   function open(quiet) {
@@ -118,15 +118,23 @@ function makeTara(app) {
     const t = HELLO[phrase] || HELLO.hello; v.msgs.push({ t }); log(bubble(v.msgs.at(-1), v.msgs.length - 1));
     speak(t, () => { if (words.hands()) stay(); else note(L('Tap the mic to ask, or type.', 'पूछने के लिए माइक दबाएँ, या लिखें।')); });
   }
+  /* She starts to listen by herself every time the shop opens. The browser asks for the microphone once and remembers the answer. The switch stops her until the shop is opened again. */
+  const locked = () => document.body.classList.contains('locked');
   async function wakeOn(byHand) {
-    if (v.wake || v.loading) return; v.want = true; v.loading = true; keep('tz-tara-wake', 1); paint(); if (byHand) note('');
-    try { await ear.start(); v.wake = true; if (byHand) note(L('Now say “Hello Tara” or “Suno Tara”. It also works with this window closed.', 'अब “Hello Tara” या “Suno Tara” बोलिए। यह विंडो बंद होने पर भी चलता है।')); }
-    catch (e) { await new Promise(r => setTimeout(r, 1200)); v.want = false; keep('tz-tara-wake', 0); if (byHand) note(e?.name === 'NotAllowedError' ? WHY('not-allowed') : e?.name === 'NotFoundError' ? L('No microphone was found on this computer.', 'इस कंप्यूटर पर माइक नहीं मिला।') : L('“Hello Tara” could not start here. Reload the page and try again.', '“Hello Tara” चालू नहीं हुआ। पेज फिर से खोलें।')); console.warn('Hello Tara:', e?.name, e?.message); }
+    v.want = true; if (v.wake || v.loading) return paint(); v.loading = true; v.why = ''; paint(); if (byHand) note('');
+    try {
+      await ear.start(); if (!v.want || document.hidden || locked()) ear.stop(); // switched off, logged out or put away while she was getting ready
+      else { v.wake = true; if (byHand) note(L('Now say “Hello Tara” or “Suno Tara”. It also works with this window closed.', 'अब “Hello Tara” या “Suno Tara” बोलिए। यह विंडो बंद होने पर भी चलता है।')); }
+    } catch (e) {
+      if (byHand) await new Promise(r => setTimeout(r, 1200)); v.want = false; v.why = e?.name === 'NotAllowedError' ? 'blocked' : e?.name === 'NotFoundError' ? 'none' : 'failed';
+      if (byHand) note(v.why === 'blocked' ? WHY('not-allowed') : v.why === 'none' ? L('No microphone was found on this computer.', 'इस कंप्यूटर पर माइक नहीं मिला।') : L('“Hello Tara” could not start here. Reload the page and try again.', '“Hello Tara” चालू नहीं हुआ। पेज फिर से खोलें।')); console.warn('Hello Tara:', e?.name, e?.message);
+    }
     v.loading = false; paint();
   }
-  function wakeOff() { v.want = v.wake = false; keep('tz-tara-wake', 0); ear.stop(); paint(); }
-  const again = () => { if (v.want && !v.wake && !document.body.classList.contains('locked')) wakeOn(false); }; addEventListener('pointerdown', again); // you allowed it before, so the first click brings it back
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (v.wake) { ear.stop(); v.wake = false; paint(); } } else if (v.want && ear.det) wakeOn(false); });
+  function wakeOff() { v.want = false; if (!v.loading) { v.wake = false; ear.stop(); } paint(); }
+  const again = () => { if (locked()) return; if (v.loading) { if (ear.ctx?.state === 'suspended') ear.ctx.resume().catch(() => { }); } else if (v.want && !v.wake) wakeOn(false); }; for (const e of ['pointerup', 'keydown']) addEventListener(e, again); // after a reload some browsers hold sound back until the first tap or key
+  navigator.permissions?.query({ name: 'microphone' }).then(p => { p.onchange = () => { if (p.state === 'granted' && v.why === 'blocked' && !locked()) wakeOn(false); }; }).catch(() => { }); // allowed later in the browser's settings
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (v.wake) { ear.stop(); v.wake = false; paint(); } } else if (v.want && !locked()) wakeOn(false); });
   const BYE = /^\W*(bye|goodbye|bye bye|stop|stop listening|that'?s all|ok bye|bas|band karo|chup|alvida)( tara)?\W*$|^\s*(बस|बंद करो|चुप|अलविदा|बाय|ठीक है बस)( तारा)?[\s।.!]*$/i;
   function bye(q) { const m = { me: 1, t: q }, t = L('Okay. Call me when you need me.', 'ठीक है। ज़रूरत हो तो बुला लीजिए।'); v.msgs.push(m, { t }); log(bubble(m) + bubble({ t }, v.msgs.length - 1)); speak(t, close); }
   const ask = (q, aloud) => turn(q, () => Book.ask(q), aloud);
@@ -147,7 +155,7 @@ function makeTara(app) {
   return {
     v, ear, close, ask: q => ask(q), toggle: () => box.hidden ? open() : close(), off: () => { wakeOff(); close(); }, woken,
     mic: () => { if (v.mode === 'talk') { hush(); v.token++; return rest(); } if (v.mode === 'hear') { if (v.buf.trim() || $('#tq').value.trim()) { v.buf ||= $('#tq').value; return settle(0); } words.stop(); return rest(); } hush(); v.token++; if (!words.can()) return note(WHY('')); if (v.file) { v.file = false; note(L('Downloading the speech file…', 'आवाज़ की फ़ाइल डाउनलोड हो रही है…')); return words.fetch(v.lang).then(ok => note(ok ? L('Ready. Tap the mic and speak.', 'तैयार। माइक दबाकर बोलिए।') : WHY(''))); } listen(false); },
-    wake: () => v.wake || v.loading ? wakeOff() : wakeOn(true),
+    wake: () => v.want ? wakeOff() : wakeOn(true), auto: () => { wakeOn(false); },
     lang: () => { v.lang = v.lang === 'hi' ? 'en' : 'hi'; keep('tz-tara-lang', v.lang); hush(); words.stop(); v.token++; rest(); frame(); },
     loud: () => { v.loud = !v.loud; keep('tz-tara-loud', v.loud ? 1 : 0); if (!v.loud) { hush(); if (v.mode === 'talk') { v.token++; v.mode = 'rest'; } } paint(); },
     fresh, clear: fresh, pick: a => { const [i, j] = a.split('|'), o = v.msgs[i]?.options?.[j]; if (o) turn(o.label, () => Book.choose(o)); }, say: i => { const l = v.loud; v.loud = true; speak(v.msgs[i].t); v.loud = l; }

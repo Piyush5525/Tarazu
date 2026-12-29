@@ -66,7 +66,7 @@ The last set does not prove that she will be right on a shopkeeper's own questio
    - For an unknown customer she asks whether it is a product.
    - Some Hindi spellings of customer names make her ask instead of finding the customer.
    - The shop book cannot record the shop paying money back to a customer.
-4. **Not built or not connected:** real login, backup, sync between phones, the label reader. The app is not stored for offline use; it needs the server running.
+4. **Not built or not connected:** real login, a backup outside the shop computer, removing one sale that two phones saved, the label reader. Phones share the shop book through `npm start` (see [../README.md](../README.md)); this was tested on a laptop only. The app is not stored for offline use; it needs the server running.
 
 ## Files that are not in Git
 
@@ -88,4 +88,4 @@ The wake-word models have licence questions. See "Before selling the app" in [..
 - Best-before and expiry stay apart.
 - Never commit shop records, customer names, photos, recordings, models or passwords.
 - Never weaken a test. A laptop test is not a phone test.
-- Open the app only at `http://localhost:8080`. The shop book belongs to that address in that browser; clearing browser data deletes it, and there is no backup.
+- Open the app only at `http://localhost:8080`. The shop book belongs to that address in that browser; clearing browser data deletes it there. `npm start` keeps a copy in `data/`; never delete that folder.

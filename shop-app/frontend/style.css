@@ -26,8 +26,8 @@ small{font-size:13px}.mute{color:var(--mute)}.up{color:var(--up)}.bad{color:var(
 .chip{background:var(--card);border-radius:32px;height:64px;display:flex;align-items:center}
 .top{grid-column:1/-1;display:flex;gap:16px;align-items:center}
 .brand{gap:12px;padding:0 24px 0 8px;font-size:18px}.brand b{font-weight:600}
-.menu{position:relative;padding:8px;gap:2px;flex:1 1 auto;justify-content:space-between;max-width:660px;margin-right:auto}
-.menu a{position:relative;z-index:1;flex:1;height:48px;border-radius:24px;padding:0 18px;display:flex;gap:9px;align-items:center;justify-content:center;font-weight:500;transition:color .3s}
+.menu{position:relative;padding:8px;gap:2px;flex:1 1 auto;justify-content:space-between;max-width:740px;margin-right:auto}
+.menu a{position:relative;z-index:1;flex:1 1 auto;white-space:nowrap;height:48px;border-radius:24px;padding:0 14px;display:flex;gap:9px;align-items:center;justify-content:center;font-weight:500;transition:color .3s}
 .menu a[aria-current]{color:var(--btnt)}.menu a:not([aria-current]):hover{color:var(--af)}
 .slide{position:absolute;z-index:0;left:0;top:0;border-radius:24px;background:var(--btn);transition:transform .5s var(--e),width .5s var(--e),height .5s var(--e),opacity .3s}
 .tools{padding:0 8px;gap:4px}.ib{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;transition:background .2s,scale .2s}.ib:hover,.ib[aria-expanded=true]{background:var(--hover)}.ib:active{scale:.9}
@@ -225,8 +225,10 @@ body.locked .frame,body.locked .tara,body.locked .hint{visibility:hidden}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){z-index:2}
 
 @media(max-width:1330px){.menu a svg{display:none}.who{display:none}.menu a{padding:0 12px}.shell.k,.shell.w46{--w:6!important}.shell.w3{--w:12!important}}
-@media(max-width:1000px){.frame{width:100%;margin:0;border-radius:0;padding:14px 16px 170px;grid-template-columns:minmax(0,1fr);gap:20px}.rail{display:none}.brand b{display:none}.brand{padding:0 8px}.top{justify-content:space-between}.menu{position:fixed;z-index:40;left:12px;right:12px;bottom:12px;max-width:none;height:70px;box-shadow:var(--sh);border-radius:35px}.menu a{flex-direction:column;gap:2px;height:54px;font-size:13px;padding:0 4px;border-radius:27px}.menu a svg{display:block}.tara{bottom:98px;right:16px;width:60px;height:60px}.chat{right:12px;bottom:92px;z-index:52;height:min(660px,calc(100dvh - 108px))}.hint{right:96px;bottom:118px}.toast{bottom:96px;width:92vw}.shell{--w:12!important}.shell.k{--w:6!important}.set,.maker{grid-template-columns:minmax(0,1fr)}.scan .lay{grid-template:auto auto auto/minmax(0,1fr);padding:14px}}
+@media(max-width:1120px){.menu a{padding:0 7px}}@media(max-width:400px){.menu{padding:8px 6px;gap:0}}
+@media(max-width:1000px){.frame{width:100%;margin:0;border-radius:0;padding:14px 16px 170px;grid-template-columns:minmax(0,1fr);gap:20px}.rail{display:none}.brand b{display:none}.brand{padding:0 8px}.top{justify-content:space-between}.menu{position:fixed;z-index:40;left:12px;right:12px;bottom:12px;max-width:none;height:70px;box-shadow:var(--sh);border-radius:35px}.menu a{flex-direction:column;flex:1 1 auto;gap:2px;height:54px;font-size:13px;padding:0 4px;border-radius:27px}.menu a svg{display:block}.tara{bottom:98px;right:16px;width:60px;height:60px}.chat{right:12px;bottom:92px;z-index:52;height:min(660px,calc(100dvh - 108px))}.hint{right:96px;bottom:118px}.toast{bottom:96px;width:92vw}.shell{--w:12!important}.shell.k{--w:6!important}.set,.maker{grid-template-columns:minmax(0,1fr)}.scan .lay{grid-template:auto auto auto/minmax(0,1fr);padding:14px}}
 @media(max-width:1000px){.three .stat svg.i{display:none}}@media(max-width:760px){.shell.w46{--w:12!important}}
+@media(max-width:400px){.menu a{font-size:12px;padding:0 3px}}
 @media(max-width:600px){.cols4 b,.cols4 span{padding:7px 8px;font-size:13px}.twins{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}.card{padding:16px}.d{min-height:58px;padding:6px;border-radius:12px}.d small{font-size:11px;letter-spacing:-.03em}.d.today span::after{content:""}.calen{gap:4px}.form,.pick{grid-template-columns:1fr}.hide{display:none}.big{font-size:32px}.stat{min-height:136px;padding:13px}.mid{font-size:23px}.head .acts .btn{padding:0 16px}.seg button{padding:0 12px}}
 :root[data-still] *,:root[data-still] *::before,:root[data-still] *::after{animation:none!important;transition:none!important}:root[data-still] .go .card{opacity:1}
 /* Tara's answers and the reports */

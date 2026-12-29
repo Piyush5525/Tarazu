@@ -28,6 +28,7 @@ const money = l => Array.isArray(l) && l.every(p => WAYS.includes(p?.way) && mor
 /* One check per kind of entry. It runs on what is typed here and on what comes from another phone. */
 const SHAPE = {
   SHOP: e => text(e.name) && typeof e.practice === 'boolean',
+  RENAME: e => text(e.name), // the shop's name
   PRODUCT: e => text(e.productId) && !!e.set && Object.entries(e.set).every(([k, v]) => Object.hasOwn(PRODUCT, k) && PRODUCT[k](v)),
   CUSTOMER: e => text(e.customerId) && text(e.name),
   STOCK_IN: e => text(e.productId) && more(e.qty) && cost(e.costPaise) && goodDate(e.date) && typeof e.noDateOnPack === 'boolean' && !(e.date && e.noDateOnPack) && orNull(more)(e.mrpPaise) && orNull(more)(e.pricePaise) && orNull(text)(e.lot),
@@ -67,6 +68,7 @@ export function project(entries) {
     else if (e.type === 'GAP') s.gaps.push({ from: e.from, to: e.to });
     else if (e.type === 'LINK') s.links.push(e.link);
   }
+  if (s.shop) for (const e of list) if (e.type === 'RENAME') s.shop.name = e.name;
   const move = (id, qty, paise) => { const b = s.batches.get(id); if (!b) return; b.qty += qty; if (b.costPaise !== null) b.costPaise = paise === null ? null : b.costPaise + paise; };
   const owe = (id, paise) => s.dues.set(id, (s.dues.get(id) ?? 0) + paise), minus = n => n === null ? null : -n;
   for (const e of list) {
