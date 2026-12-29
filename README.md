@@ -15,9 +15,9 @@
 
 ## The film
 
-<a href="docs/media/tarazu-film.mp4"><img src="docs/media/film-preview.webp" width="100%" alt="Moving preview of the Tarazu film: slips pile up on the scale, a packet is scanned, the entry goes into the shop book, and Tara answers questions."></a>
+<img src="docs/media/film-preview.webp" width="100%" alt="The Tarazu film, 30 seconds with captions. Slips pile up on the scale, a packet is scanned, the entry goes into the shop book, Tara answers questions, and the phone balances the paper.">
 
-**[Watch the film](docs/media/tarazu-film.mp4)** · half a minute, with captions, no sound.
+It plays here by itself: half a minute, with captions and no sound. **[Download it in Full HD](https://github.com/Piyush5525/Tarazu/raw/main/docs/media/tarazu-film.mp4)** (MP4, 10 MB).
 
 ## The problem
 
