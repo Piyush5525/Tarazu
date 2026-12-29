@@ -1,12 +1,17 @@
 <a href="docs/media/banner-4k.webp"><img src="docs/media/banner.webp" width="100%" alt="A gold weighing scale on a kirana shop counter. One pan holds a red bahi khata and loose paper slips, the other a phone running Tarazu, and the phone outweighs the paper. Beside it stands the name Tarazu in gold letters."></a>
 
-<h1 align="center">Tarazu · तराज़ू</h1>
+<h3 align="center">तराज़ू (tarazu) is the weighing scale on a shop counter.</h3>
 
-<p align="center"><b>A shop book for kirana stores.</b><br>Scan a packet, make the bill, and ask how the shop is doing in English, Hindi or Hinglish.</p>
+<p align="center">This one weighs the old way of running a shop, a red ledger and loose slips,<br>against one phone that keeps the whole book.</p>
 
-<p align="center"><a href="#the-film">Film</a> · <a href="#the-problem">Problem</a> · <a href="#how-it-works">How it works</a> · <a href="#the-app">The app</a> · <a href="#run-it">Run it</a> · <a href="#where-it-stands">Where it stands</a></p>
-
-A *tarazu* is the weighing scale on a shop counter. This one weighs the old way of running a shop, a red ledger and loose slips, against one phone that keeps the whole book.
+<p align="center">
+<a href="#the-film"><img src="docs/media/cards/nav-film.webp" width="32%" alt="Film"></a>
+<a href="#the-problem"><img src="docs/media/cards/nav-problem.webp" width="32%" alt="Problem"></a>
+<a href="#how-it-works"><img src="docs/media/cards/nav-how.webp" width="32%" alt="How it works"></a>
+<a href="#the-app"><img src="docs/media/cards/nav-app.webp" width="32%" alt="The app"></a>
+<a href="#run-it"><img src="docs/media/cards/nav-run.webp" width="32%" alt="Run it"></a>
+<a href="#where-it-stands"><img src="docs/media/cards/nav-stands.webp" width="32%" alt="Where it stands"></a>
+</p>
 
 ## The film
 
@@ -20,6 +25,14 @@ A *tarazu* is the weighing scale on a shop counter. This one weighs the old way 
 
 A small shop sells hundreds of things a day, and most of it is kept in the owner's head, a notebook and scraps of paper. At closing time, simple questions have no sure answer.
 
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/media/cards/closing-phone.webp">
+  <img src="docs/media/cards/closing.webp" width="100%" alt="Five questions on paper slips, each with an arrow to how Tarazu answers it. The same words are in the table below.">
+</picture>
+
+<details>
+<summary>Read this as a table</summary>
+
 | The question | What happens today | With Tarazu |
 | --- | --- | --- |
 | What did I sell today? | Add up the slips and hope none is missing | Every bill is in the book as it is made |
@@ -27,6 +40,8 @@ A small shop sells hundreds of things a day, and most of it is kept in the owner
 | What will expire soon? | Found when a customer finds it | Each batch keeps its own date |
 | Who owes me money? | Search the *udhaar* pages | One list, with the date each debt began |
 | Did I make a profit? | A guess | Counted from what the goods cost, or shown as *not known* |
+
+</details>
 
 ## How it works
 
@@ -129,10 +144,10 @@ The pictures below are unedited captures of the running app, at desktop and phon
 
 ## What it will not do
 
-- **Guess.** A price, date, product or customer that is not known stays *not known*. It is never shown as zero.
-- **Add by itself.** A scan is a suggestion until a person says yes.
-- **Rewrite the past.** A mistake is corrected with a new entry, so the old one can still be seen.
-- **Show everything to everyone.** Helpers can sell and add stock. Cost and profit are for the owner.
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/media/cards/promises-phone.webp">
+  <img src="docs/media/cards/promises.webp" width="100%" alt="Four promises. It never guesses: an unknown price, date, product or customer stays not known and is never shown as zero. It never adds by itself: a scan is only a suggestion until a person says yes. It never rewrites the past: a mistake gets a new entry, so the old one can still be seen. It never shows all to everyone: helpers sell and add stock, cost and profit are for the owner.">
+</picture>
 
 ## Run it
 
